@@ -23,6 +23,7 @@
       width: 100%;
       height: 100%;
       cursor: grab;
+      touch-action: none;
     }
     canvas:active { cursor: grabbing; }
 
@@ -161,37 +162,56 @@
 
     @media (max-width: 859px) {
       .ambient-glow {
-        background: radial-gradient(circle at 50% 30%, rgba(215, 24, 92, 0.14) 0%, rgba(0, 0, 0, 0) 60%);
+        background: radial-gradient(circle at 50% 28%, rgba(215, 24, 92, 0.16) 0%, rgba(0, 0, 0, 0) 58%);
       }
       .love-card {
-        left: 14px;
-        right: 14px;
+        left: 12px;
+        right: 12px;
         top: auto;
-        bottom: 58px;
+        bottom: 52px;
         width: auto;
-        max-width: 460px;
+        max-width: 440px;
+        max-height: 37vh;
+        overflow-y: auto;
         margin: 0 auto;
         transform: none;
-        padding: 16px 20px;
-        animation: fadeUpMobile 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+        padding: 14px 18px;
+        border-radius: 16px;
+        background: linear-gradient(155deg, rgba(22, 5, 14, 0.84), rgba(8, 2, 7, 0.78));
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        pointer-events: auto;
+        touch-action: pan-y;
+        animation: fadeUpMobile 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
       }
       .love-card.hidden {
         transform: translateY(14px);
+        pointer-events: none;
       }
       @keyframes fadeUpMobile {
-        from { opacity: 0; transform: translateY(18px); }
+        from { opacity: 0; transform: translateY(16px); }
         to   { opacity: 1; transform: translateY(0); }
       }
-      .name { font-size: 42px; padding: 2px 12px 4px 14px; margin-left: -14px; }
-      .subtitle { font-size: 14.5px; margin-bottom: 10px; }
-      .divider { margin-bottom: 10px; }
-      .message { font-size: 15px; line-height: 1.48; }
-      .signature { margin-top: 10px; font-size: 14px; }
+      .eyebrow { font-size: 9.5px; letter-spacing: 0.22em; margin-bottom: 2px; }
+      .name { font-size: 36px; padding: 0 12px 2px 14px; margin-left: -14px; margin-bottom: 2px; }
+      .subtitle { font-size: 13.5px; margin-bottom: 8px; }
+      .divider { width: 48px; margin-bottom: 8px; }
+      .message { font-size: 13.8px; line-height: 1.42; }
+      .message p + p { margin-top: 7px; }
+      .signature { margin-top: 8px; font-size: 13px; }
       .controls {
-        left: 12px;
-        right: 12px;
-        bottom: 12px;
+        left: 8px;
+        right: 8px;
+        bottom: 10px;
+        gap: 6px;
         justify-content: center;
+      }
+      .btn {
+        padding: 5px 9px;
+        font-size: 10.5px;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        background: rgba(18, 6, 12, 0.78);
       }
       .hud { display: none; }
     }
@@ -233,6 +253,10 @@
       document.body.innerHTML = '<p style="color:#fff;padding:24px">WebGL is required to view this scene.</p>';
       return;
     }
+
+    const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 860;
+    const density = isMobile ? 0.38 : 1.0;
+    const mobilePtBoost = isMobile ? 1.24 : 1.0;
 
     // Deterministic PRNG for reproducible organic placement
     let seed = 133742;
@@ -306,8 +330,8 @@
     // Quadratic Bezier stem from flower back through mid curve to bouquet root
     function addStem(head, back, root, radius = 0.026, tint = [0.22, 0.56, 0.16]) {
       const ctrl = v3.mix(back, [root[0] * 0.5 + back[0] * 0.5, root[1] + 0.55, root[2]], 0.48);
-      const steps = 110;
-      const ringPts = 12;
+      const steps = Math.round(110 * (isMobile ? 0.6 : 1.0));
+      const ringPts = isMobile ? 8 : 12;
 
       for (let i = 0; i <= steps; i++) {
         const t = i / steps;
@@ -345,9 +369,9 @@
             tint[1] * shade + rand(-0.02, 0.04),
             tint[2] * shade + rand(-0.01, 0.02)
           ];
-          put(SOLID_PTS, pos, col, 0.96, rand(3.2, 5.2), rand(0, 6.28));
+          put(SOLID_PTS, pos, col, 0.96, rand(3.2, 5.2) * mobilePtBoost, rand(0, 6.28));
 
-          if (rand() < 0.07) {
+          if (rand() < 0.07 * density) {
             const tip = v3.add(pos, v3.mul(radial, rand(0.015, 0.04)));
             putLine(HAIR_LINES, pos, tip, [0.55, 0.85, 0.42], [0.9, 1.0, 0.85], 0.14, rand(0, 6.28));
           }
@@ -358,7 +382,7 @@
     // Long pointed lily leaf
     function addLeaf(base, dir, length = 0.85, width = 0.16) {
       const { fwd, right, up } = basisFromDir(dir);
-      const count = 2400;
+      const count = Math.round(2400 * density);
 
       for (let i = 0; i < count; i++) {
         const u = Math.pow(rand(), 0.9);
@@ -395,9 +419,9 @@
           col = mixColor(col, [0.85, 0.96, 0.78], 0.42);
         }
 
-        put(SOLID_PTS, pos, col, 0.95, rand(2.6, 4.8), rand(0, 6.28));
+        put(SOLID_PTS, pos, col, 0.95, rand(2.6, 4.8) * mobilePtBoost, rand(0, 6.28));
 
-        if (isMargin && rand() < 0.28) {
+        if (isMargin && rand() < 0.28 * (isMobile ? 0.55 : 1.0)) {
           const outDir = v3.norm(v3.add(v3.mul(right, Math.sign(v) * 0.85), v3.mul(up, 0.35)));
           const tip = v3.add(pos, v3.mul(outDir, rand(0.015, 0.055)));
           putLine(HAIR_LINES, pos, tip, [0.75, 0.95, 0.72], [1, 1, 1], 0.16, rand(0, 6.28));
@@ -409,7 +433,7 @@
     // Closed green lily bud
     function addBud(center, dir, scale = 0.72) {
       const { fwd, right, up } = basisFromDir(dir);
-      const count = 4200;
+      const count = Math.round(4200 * density);
       const len = 0.72 * scale;
       const maxR = 0.17 * scale;
 
@@ -432,9 +456,9 @@
         }
         col = [col[0] + rand(-0.03, 0.03), col[1] + rand(-0.03, 0.03), col[2] + rand(-0.02, 0.02)];
 
-        put(SOLID_PTS, pos, col, 0.96, rand(2.6, 4.6), rand(0, 6.28));
+        put(SOLID_PTS, pos, col, 0.96, rand(2.6, 4.6) * mobilePtBoost, rand(0, 6.28));
 
-        if ((seam > 0.65 || u > 0.85) && rand() < 0.22) {
+        if ((seam > 0.65 || u > 0.85) && rand() < 0.22 * (isMobile ? 0.55 : 1.0)) {
           const tip = v3.add(pos, v3.mul(v3.norm(v3.add(radial, v3.mul(fwd, 0.35))), rand(0.02, 0.06)));
           putLine(HAIR_LINES, pos, tip, [0.85, 0.96, 0.75], [1, 1, 1], 0.16, rand(0, 6.28));
         }
@@ -576,11 +600,11 @@
             Math.max(0, Math.min(1, col[2] + rand(-0.025, 0.025)))
           ];
 
-          const ptSize = isSpot ? rand(3.2, 4.8) : (rim > 0.5 ? rand(3.2, 5.2) : rand(4.5, 7.2));
+          const ptSize = (isSpot ? rand(3.2, 4.8) : (rim > 0.5 ? rand(3.2, 5.2) : rand(4.5, 7.2))) * mobilePtBoost;
           put(SOLID_PTS, pos, col, isSpot ? 0.98 : 0.96, ptSize, rand(0, 6.28));
 
           // Soft white halo dust & feathery fuzzy edge hairs along petal margins
-          if (rim > 0.45 && rand() < (wilt ? 0.28 : 0.42)) {
+          if (rim > 0.45 && rand() < (wilt ? 0.28 : 0.42) * (isMobile ? 0.55 : 1.0)) {
             const fuzzDir = v3.norm(v3.add(
               v3.mul(pSide, Math.sign(v) * rand(0.45, 1.0)),
               v3.add(v3.mul(pOut, rand(0.2, 0.85) + u * 0.35), v3.mul(fwd, rand(-0.4, 0.45)))
@@ -701,9 +725,9 @@
       addLeaf([-0.06, -0.62, -0.15], [-0.62, 0.48, 0.28], 0.70, 0.13);
 
       for (const f of F) {
-        addLily(f.c, f.a, f.l, { roll: f.roll, n: 46000 });
+        addLily(f.c, f.a, f.l, { roll: f.roll, n: Math.round(46000 * density) });
       }
-      addLily(wAlt.c, wAlt.a, wAlt.l, { wilt: true, n: 18000, roll: 0.4 });
+      addLily(wAlt.c, wAlt.a, wAlt.l, { wilt: true, n: Math.round(18000 * density), roll: 0.4 });
       addBud(bud.c, bud.a, bud.l);
 
       // Spatial hashing over surface samples to weave delicate translucent white silk strands
@@ -721,9 +745,10 @@
       }
 
       // 1. Short/medium inter-petal silk strands
+      const maxShortConn = Math.round(4200 * (isMobile ? 0.45 : 1.0));
       let made = 0;
       let guard = 0;
-      while (made < 4200 && guard++ < 180000) {
+      while (made < maxShortConn && guard++ < 180000) {
         const i = Math.floor(rand(0, surfSamples.length));
         const a = surfSamples[i];
         const bx = Math.floor(a[0] / bb) + Math.floor(rand(-3, 4));
@@ -743,9 +768,10 @@
       }
 
       // 2. Long ethereal bouquet-spanning strands (like between the top blooms & bud)
+      const maxLongConn = Math.round(950 * (isMobile ? 0.5 : 1.0));
       let longMade = 0;
       guard = 0;
-      while (longMade < 950 && guard++ < 80000) {
+      while (longMade < maxLongConn && guard++ < 80000) {
         const a = surfSamples[Math.floor(rand(0, surfSamples.length))];
         const b = surfSamples[Math.floor(rand(0, surfSamples.length))];
         const d = v3.len(v3.sub(a, b));
@@ -759,7 +785,8 @@
       }
 
       // 3. Romantic floating stardust / firefly sparkles around the bouquet
-      for (let i = 0; i < 240; i++) {
+      const dustCount = isMobile ? 120 : 240;
+      for (let i = 0; i < dustCount; i++) {
         const pos = [rand(-2.1, 2.1), rand(-1.7, 1.7), rand(-1.2, 1.1)];
         const isGold = rand() < 0.38;
         const col = isGold
@@ -790,7 +817,7 @@
 
       varying vec3 vCol;
       varying float vAlpha;
-      varying float vPhase;
+      varying float vShimmer;
 
       void main() {
         float h = clamp((aPos.y + 1.6) * 0.42, 0.0, 1.0);
@@ -807,7 +834,7 @@
 
         vCol = aCol;
         vAlpha = aAlpha;
-        vPhase = aPhase;
+        vShimmer = 0.90 + 0.10 * sin(uTime * 2.1 + aPhase * 3.0);
       }
     `;
 
@@ -815,8 +842,7 @@
       precision ${floatPrec} float;
       varying vec3 vCol;
       varying float vAlpha;
-      varying float vPhase;
-      uniform float uTime;
+      varying float vShimmer;
       uniform float uSoftMode;
 
       void main() {
@@ -824,14 +850,13 @@
         float r2 = dot(c, c);
         if (r2 > 1.0) discard;
 
-        float shimmer = 0.90 + 0.10 * sin(uTime * 2.1 + vPhase * 3.0);
         if (uSoftMode < 0.5) {
           if (r2 > 0.86) discard;
           float falloff = 1.0 - smoothstep(0.28, 0.86, r2);
-          gl_FragColor = vec4(vCol * shimmer, mix(0.88, 1.0, falloff) * vAlpha);
+          gl_FragColor = vec4(vCol * vShimmer, mix(0.88, 1.0, falloff) * vAlpha);
         } else {
           float falloff = exp(-r2 * 2.6);
-          gl_FragColor = vec4(vCol * shimmer, vAlpha * falloff);
+          gl_FragColor = vec4(vCol * vShimmer, vAlpha * falloff);
         }
       }
     `;
@@ -840,12 +865,10 @@
       precision ${floatPrec} float;
       varying vec3 vCol;
       varying float vAlpha;
-      varying float vPhase;
-      uniform float uTime;
+      varying float vShimmer;
 
       void main() {
-        float shimmer = 0.82 + 0.18 * sin(uTime * 1.7 + vPhase * 2.0);
-        gl_FragColor = vec4(vCol, vAlpha * shimmer);
+        gl_FragColor = vec4(vCol, vAlpha * vShimmer);
       }
     `;
 
@@ -949,8 +972,12 @@
     let lastX = 0;
     let lastY = 0;
 
+    function getDpr() {
+      return Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2.0);
+    }
+
     function resize() {
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = getDpr();
       canvas.width = Math.floor(window.innerWidth * dpr);
       canvas.height = Math.floor(window.innerHeight * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -958,14 +985,40 @@
     window.addEventListener('resize', resize);
     resize();
 
+    // Pointer tracking supporting single-finger orbit + two-finger pinch zoom
+    const activePointers = new Map();
+    let prevPinchDist = null;
+
+    function getPinchDist() {
+      const pts = Array.from(activePointers.values());
+      if (pts.length < 2) return null;
+      return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+    }
+
     canvas.addEventListener('pointerdown', (e) => {
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       dragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
+      prevPinchDist = getPinchDist();
       canvas.setPointerCapture(e.pointerId);
     });
+
     canvas.addEventListener('pointermove', (e) => {
-      if (!dragging) return;
+      if (!activePointers.has(e.pointerId)) return;
+      activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+      if (activePointers.size === 2) {
+        const curPinch = getPinchDist();
+        if (prevPinchDist !== null && curPinch !== null) {
+          const delta = prevPinchDist - curPinch;
+          dist = Math.max(1.5, Math.min(6.2, dist + delta * 0.01));
+        }
+        prevPinchDist = curPinch;
+        return;
+      }
+
+      if (!dragging || activePointers.size !== 1) return;
       const dx = e.clientX - lastX;
       const dy = e.clientY - lastY;
       lastX = e.clientX;
@@ -973,10 +1026,24 @@
       yaw -= dx * 0.0065;
       pitch = Math.max(-1.1, Math.min(1.1, pitch + dy * 0.0065));
     });
-    canvas.addEventListener('pointerup', () => { dragging = false; });
+
+    function endPointer(e) {
+      activePointers.delete(e.pointerId);
+      prevPinchDist = getPinchDist();
+      if (activePointers.size === 1) {
+        const remaining = Array.from(activePointers.values())[0];
+        lastX = remaining.x;
+        lastY = remaining.y;
+        dragging = true;
+      } else if (activePointers.size === 0) {
+        dragging = false;
+      }
+    }
+    canvas.addEventListener('pointerup', endPointer);
+    canvas.addEventListener('pointercancel', endPointer);
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
-      dist = Math.max(1.4, Math.min(6.0, dist + e.deltaY * 0.0022));
+      dist = Math.max(1.5, Math.min(6.2, dist + e.deltaY * 0.0022));
     }, { passive: false });
     canvas.addEventListener('dblclick', () => {
       yaw = 0.05;
@@ -1026,10 +1093,10 @@
       const target = isWide
         ? [-0.58, 0.02, 0.04]
         : isNarrow
-          ? [0.05, -0.42, 0.04]
+          ? [0.04, -0.58, 0.04]
           : [0.05, 0.02, 0.05];
-      const portraitBoost = aspect < 0.9 ? dist / Math.max(0.58, aspect * 1.08) - dist : 0;
-      const activeDist = dist + portraitBoost + (isNarrow ? 0.65 : 0);
+      const portraitBoost = aspect < 0.9 ? dist / Math.max(0.54, aspect * 1.05) - dist : 0;
+      const activeDist = dist + portraitBoost + (isNarrow ? 0.52 : 0);
       const eye = [
         target[0] + activeDist * Math.cos(curPitch) * Math.sin(curYaw),
         target[1] + activeDist * Math.sin(curPitch),
@@ -1038,7 +1105,7 @@
 
       const proj = perspective(0.76, aspect, 0.1, 20.0);
       const view = lookAt(eye, target, [0, 1, 0]);
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const dpr = getDpr();
 
       gl.clearColor(0.0, 0.0, 0.0, 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
