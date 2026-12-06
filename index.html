@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Stargazer Lilies — Procedural 3D</title>
+  <title>For Jasmina ♥ — Stargazer Lilies</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&display=swap" rel="stylesheet" />
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -11,8 +14,8 @@
       height: 100%;
       overflow: hidden;
       background: #000000;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      color: rgba(255, 255, 255, 0.72);
+      font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+      color: rgba(255, 255, 255, 0.88);
       user-select: none;
     }
     canvas {
@@ -22,14 +25,109 @@
       cursor: grab;
     }
     canvas:active { cursor: grabbing; }
+
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      mix-blend-mode: screen;
+      background:
+        radial-gradient(circle at 66% 48%, rgba(215, 24, 92, 0.14) 0%, rgba(120, 10, 52, 0.06) 32%, rgba(0, 0, 0, 0) 64%),
+        radial-gradient(circle at 22% 52%, rgba(255, 130, 180, 0.07) 0%, rgba(0, 0, 0, 0) 48%);
+      z-index: 1;
+    }
+
+    .love-card {
+      position: fixed;
+      left: clamp(20px, 4.2vw, 64px);
+      top: 50%;
+      transform: translateY(-50%);
+      width: min(395px, 36vw);
+      padding: 28px 30px;
+      border-radius: 20px;
+      background: linear-gradient(145deg, rgba(24, 6, 16, 0.68), rgba(8, 3, 8, 0.50));
+      border: 1px solid rgba(255, 175, 210, 0.20);
+      box-shadow:
+        0 20px 60px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 220, 235, 0.14);
+      backdrop-filter: blur(10px);
+      z-index: 5;
+      pointer-events: none;
+      animation: fadeUp 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+      transition: opacity 0.45s ease, transform 0.45s ease;
+    }
+    .love-card.hidden {
+      opacity: 0;
+      transform: translateY(-46%);
+    }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(calc(-50% + 18px)); }
+      to   { opacity: 1; transform: translateY(-50%); }
+    }
+
+    .eyebrow {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 10.5px;
+      letter-spacing: 0.26em;
+      text-transform: uppercase;
+      color: rgba(255, 178, 210, 0.78);
+      margin-bottom: 6px;
+    }
+    .name {
+      font-family: 'Great Vibes', 'Brush Script MT', Georgia, serif;
+      font-size: clamp(46px, 5vw, 66px);
+      font-weight: 400;
+      line-height: 1.12;
+      padding: 2px 14px 4px 16px;
+      margin-left: -16px;
+      background: linear-gradient(135deg, #ffffff 10%, #ffc2dc 55%, #ff7eb3 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      filter: drop-shadow(0 0 18px rgba(255, 95, 155, 0.35));
+      margin-bottom: 4px;
+    }
+    .subtitle {
+      font-size: 16px;
+      font-style: italic;
+      letter-spacing: 0.04em;
+      color: rgba(255, 224, 236, 0.85);
+      margin-bottom: 16px;
+    }
+    .divider {
+      width: 64px;
+      height: 1px;
+      background: linear-gradient(90deg, rgba(255, 145, 190, 0.75), rgba(255, 145, 190, 0));
+      margin-bottom: 16px;
+    }
+    .message {
+      font-size: clamp(16px, 1.3vw, 18.5px);
+      line-height: 1.62;
+      color: rgba(255, 240, 246, 0.90);
+      font-weight: 400;
+    }
+    .message p + p {
+      margin-top: 11px;
+    }
+    .signature {
+      margin-top: 18px;
+      font-size: 15px;
+      font-style: italic;
+      color: rgba(255, 185, 214, 0.92);
+      letter-spacing: 0.03em;
+    }
+
     .hud {
       position: fixed;
       left: 18px;
       bottom: 16px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       font-size: 11px;
       letter-spacing: 0.04em;
       color: rgba(255, 255, 255, 0.42);
       pointer-events: none;
+      z-index: 6;
       transition: opacity 0.4s ease;
     }
     .controls {
@@ -37,13 +135,16 @@
       right: 16px;
       bottom: 16px;
       display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
       gap: 8px;
       z-index: 10;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
     }
     .btn {
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.14);
-      color: rgba(255, 255, 255, 0.68);
+      color: rgba(255, 255, 255, 0.72);
       padding: 5px 10px;
       border-radius: 999px;
       font: inherit;
@@ -53,16 +154,68 @@
       transition: background 0.2s, color 0.2s, border-color 0.2s;
     }
     .btn:hover {
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 145, 190, 0.16);
       color: #fff;
-      border-color: rgba(255, 255, 255, 0.32);
+      border-color: rgba(255, 175, 210, 0.42);
+    }
+
+    @media (max-width: 859px) {
+      .ambient-glow {
+        background: radial-gradient(circle at 50% 30%, rgba(215, 24, 92, 0.14) 0%, rgba(0, 0, 0, 0) 60%);
+      }
+      .love-card {
+        left: 14px;
+        right: 14px;
+        top: auto;
+        bottom: 58px;
+        width: auto;
+        max-width: 460px;
+        margin: 0 auto;
+        transform: none;
+        padding: 16px 20px;
+        animation: fadeUpMobile 1.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+      }
+      .love-card.hidden {
+        transform: translateY(14px);
+      }
+      @keyframes fadeUpMobile {
+        from { opacity: 0; transform: translateY(18px); }
+        to   { opacity: 1; transform: translateY(0); }
+      }
+      .name { font-size: 42px; padding: 2px 12px 4px 14px; margin-left: -14px; }
+      .subtitle { font-size: 14.5px; margin-bottom: 10px; }
+      .divider { margin-bottom: 10px; }
+      .message { font-size: 15px; line-height: 1.48; }
+      .signature { margin-top: 10px; font-size: 14px; }
+      .controls {
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        justify-content: center;
+      }
+      .hud { display: none; }
     }
   </style>
 </head>
 <body>
   <canvas id="gl"></canvas>
+  <div class="ambient-glow"></div>
+
+  <aside class="love-card" id="loveCard" aria-label="Dedication for Jasmina">
+    <div class="eyebrow">For My Princess</div>
+    <h1 class="name">Jasmina</h1>
+    <div class="subtitle">My Adorable Girl &amp; Forever Wiffy</div>
+    <div class="divider"></div>
+    <div class="message">
+      <p>Every petal here was coded to bloom just for you—yet none of them could ever outshine the sweetness, warmth, and magic you bring into my life.</p>
+      <p>You are my most adorable girl, my sweet wiffy, and the person my heart chooses in every lifetime. I love you the most, Jasmina—more than words could ever hold.</p>
+    </div>
+    <div class="signature">Always &amp; forever yours ♥</div>
+  </aside>
+
   <div class="hud" id="hud">Drag to orbit · Scroll to zoom · Double-click to reset</div>
   <div class="controls">
+    <button class="btn" id="toggleNote">Note: On</button>
     <button class="btn" id="toggleAuto">Auto Sway: On</button>
     <button class="btn" id="toggleWeb">Silk Threads: On</button>
     <button class="btn" id="resetView">Reset</button>
@@ -604,6 +757,16 @@
         putLine(CONN_LINES, a, b, col, col, rand(0.055, 0.12), rand(0, 6.28));
         longMade++;
       }
+
+      // 3. Romantic floating stardust / firefly sparkles around the bouquet
+      for (let i = 0; i < 240; i++) {
+        const pos = [rand(-2.1, 2.1), rand(-1.7, 1.7), rand(-1.2, 1.1)];
+        const isGold = rand() < 0.38;
+        const col = isGold
+          ? [1.0, rand(0.76, 0.90), rand(0.42, 0.68)]
+          : [1.0, rand(0.55, 0.85), rand(0.78, 0.96)];
+        put(GLOW_PTS, pos, col, rand(0.28, 0.62), rand(2.2, 5.8), rand(0, 6.28));
+      }
     }
 
     buildScene();
@@ -821,10 +984,18 @@
       dist = 3.78;
     });
 
+    const toggleNoteBtn = document.getElementById('toggleNote');
+    const loveCard = document.getElementById('loveCard');
     const toggleAutoBtn = document.getElementById('toggleAuto');
     const toggleWebBtn = document.getElementById('toggleWeb');
     const resetBtn = document.getElementById('resetView');
+    let showNote = true;
 
+    toggleNoteBtn.addEventListener('click', () => {
+      showNote = !showNote;
+      loveCard.classList.toggle('hidden', !showNote);
+      toggleNoteBtn.textContent = `Note: ${showNote ? 'On' : 'Off'}`;
+    });
     toggleAutoBtn.addEventListener('click', () => {
       autoSway = !autoSway;
       toggleAutoBtn.textContent = `Auto Sway: ${autoSway ? 'On' : 'Off'}`;
@@ -849,14 +1020,22 @@
       const curYaw = yaw + swayYaw;
       const curPitch = pitch + swayPitch;
 
-      const target = [0.05, 0.02, 0.05];
+      const aspect = canvas.width / Math.max(1, canvas.height);
+      const isWide = window.innerWidth >= 860 && showNote;
+      const isNarrow = window.innerWidth < 860 && showNote;
+      const target = isWide
+        ? [-0.58, 0.02, 0.04]
+        : isNarrow
+          ? [0.05, -0.42, 0.04]
+          : [0.05, 0.02, 0.05];
+      const portraitBoost = aspect < 0.9 ? dist / Math.max(0.58, aspect * 1.08) - dist : 0;
+      const activeDist = dist + portraitBoost + (isNarrow ? 0.65 : 0);
       const eye = [
-        target[0] + dist * Math.cos(curPitch) * Math.sin(curYaw),
-        target[1] + dist * Math.sin(curPitch),
-        target[2] + dist * Math.cos(curPitch) * Math.cos(curYaw)
+        target[0] + activeDist * Math.cos(curPitch) * Math.sin(curYaw),
+        target[1] + activeDist * Math.sin(curPitch),
+        target[2] + activeDist * Math.cos(curPitch) * Math.cos(curYaw)
       ];
 
-      const aspect = canvas.width / Math.max(1, canvas.height);
       const proj = perspective(0.76, aspect, 0.1, 20.0);
       const view = lookAt(eye, target, [0, 1, 0]);
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
