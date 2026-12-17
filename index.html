@@ -2,11 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>For Jasmina ♥ — Stargazer Lilies</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&display=swap" rel="stylesheet" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Language_of_Love — 22,186 Words in 117 Languages</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html, body {
@@ -14,9 +11,10 @@
       height: 100%;
       overflow: hidden;
       background: #000000;
-      font-family: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
-      color: rgba(255, 255, 255, 0.88);
+      color: #ffffff;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
       user-select: none;
+      -webkit-user-select: none;
     }
     canvas {
       display: block;
@@ -27,246 +25,410 @@
     }
     canvas:active { cursor: grabbing; }
 
-    .ambient-glow {
+    .topbar {
       position: fixed;
-      inset: 0;
+      top: 14px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
       pointer-events: none;
-      mix-blend-mode: screen;
-      background:
-        radial-gradient(circle at 66% 48%, rgba(215, 24, 92, 0.14) 0%, rgba(120, 10, 52, 0.06) 32%, rgba(0, 0, 0, 0) 64%),
-        radial-gradient(circle at 22% 52%, rgba(255, 130, 180, 0.07) 0%, rgba(0, 0, 0, 0) 48%);
-      z-index: 1;
+      z-index: 10;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      color: rgba(255, 255, 255, 0.55);
+    }
+    .topbar .title-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .topbar .dot-live {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #ff5c9c;
+      box-shadow: 0 0 10px #ff5c9c;
     }
 
-    .love-card {
+    .counters {
       position: fixed;
-      left: clamp(20px, 4.2vw, 64px);
-      top: 50%;
-      transform: translateY(-50%);
-      width: min(395px, 36vw);
-      padding: 28px 30px;
-      border-radius: 20px;
-      background: linear-gradient(145deg, rgba(24, 6, 16, 0.68), rgba(8, 3, 8, 0.50));
-      border: 1px solid rgba(255, 175, 210, 0.20);
-      box-shadow:
-        0 20px 60px rgba(0, 0, 0, 0.65),
-        inset 0 1px 0 rgba(255, 220, 235, 0.14);
-      backdrop-filter: blur(10px);
-      z-index: 5;
+      top: 48px;
+      left: 18px;
+      z-index: 10;
       pointer-events: none;
-      animation: fadeUp 1.3s cubic-bezier(0.22, 1, 0.36, 1) both;
-      transition: opacity 0.45s ease, transform 0.45s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    .love-card.hidden {
+    .counter-block .label {
+      font-size: 10px;
+      letter-spacing: 0.14em;
+      text-transform: lowercase;
+      color: rgba(255, 255, 255, 0.45);
+      margin-bottom: 2px;
+    }
+    .counter-block .val {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: rgba(255, 255, 255, 0.94);
+      font-variant-numeric: tabular-nums;
+    }
+    .counter-block .val span {
+      font-size: 11px;
+      font-weight: 400;
+      color: rgba(255, 255, 255, 0.36);
+      margin-left: 4px;
+    }
+
+    .quote-box {
+      position: fixed;
+      left: 50%;
+      bottom: 62px;
+      transform: translateX(-50%) translateY(10px);
+      width: min(560px, 88vw);
+      text-align: center;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-style: italic;
+      font-size: clamp(14.5px, 1.55vw, 18.5px);
+      line-height: 1.58;
+      color: rgba(255, 232, 240, 0.88);
+      text-shadow: 0 2px 18px rgba(0, 0, 0, 0.95);
+      pointer-events: none;
       opacity: 0;
-      transform: translateY(-46%);
+      transition: opacity 1.4s ease, transform 1.4s ease;
+      z-index: 9;
+    }
+    .quote-box.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(calc(-50% + 18px)); }
-      to   { opacity: 1; transform: translateY(-50%); }
-    }
-
-    .eyebrow {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 10.5px;
-      letter-spacing: 0.26em;
-      text-transform: uppercase;
-      color: rgba(255, 178, 210, 0.78);
-      margin-bottom: 6px;
-    }
-    .name {
-      font-family: 'Great Vibes', 'Brush Script MT', Georgia, serif;
-      font-size: clamp(46px, 5vw, 66px);
-      font-weight: 400;
-      line-height: 1.12;
-      padding: 2px 14px 4px 16px;
-      margin-left: -16px;
-      background: linear-gradient(135deg, #ffffff 10%, #ffc2dc 55%, #ff7eb3 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      filter: drop-shadow(0 0 18px rgba(255, 95, 155, 0.35));
-      margin-bottom: 4px;
-    }
-    .subtitle {
-      font-size: 16px;
-      font-style: italic;
-      letter-spacing: 0.04em;
-      color: rgba(255, 224, 236, 0.85);
-      margin-bottom: 16px;
-    }
-    .divider {
-      width: 64px;
-      height: 1px;
-      background: linear-gradient(90deg, rgba(255, 145, 190, 0.75), rgba(255, 145, 190, 0));
-      margin-bottom: 16px;
-    }
-    .message {
-      font-size: clamp(16px, 1.3vw, 18.5px);
-      line-height: 1.62;
-      color: rgba(255, 240, 246, 0.90);
-      font-weight: 400;
-    }
-    .message p + p {
-      margin-top: 11px;
-    }
-    .signature {
-      margin-top: 18px;
-      font-size: 15px;
-      font-style: italic;
-      color: rgba(255, 185, 214, 0.92);
-      letter-spacing: 0.03em;
-    }
-
-    .hud {
+    .bottom-bar {
       position: fixed;
       left: 18px;
-      bottom: 16px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 11px;
-      letter-spacing: 0.04em;
-      color: rgba(255, 255, 255, 0.42);
-      pointer-events: none;
-      z-index: 6;
-      transition: opacity 0.4s ease;
-    }
-    .controls {
-      position: fixed;
-      right: 16px;
+      right: 18px;
       bottom: 16px;
       display: flex;
-      flex-wrap: wrap;
-      justify-content: flex-end;
-      gap: 8px;
-      z-index: 10;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      z-index: 12;
+      pointer-events: none;
     }
-    .btn {
+    .phases {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      pointer-events: auto;
+      flex-wrap: wrap;
+    }
+    .phase-btn {
+      background: none;
+      border: none;
+      padding: 4px 2px;
+      font: inherit;
+      font-size: 11.5px;
+      letter-spacing: 0.05em;
+      color: rgba(255, 255, 255, 0.34);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: color 0.25s ease;
+    }
+    .phase-btn::before {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.25);
+      transition: background 0.25s ease, box-shadow 0.25s ease;
+    }
+    .phase-btn.active {
+      color: rgba(255, 255, 255, 0.95);
+    }
+    .phase-btn.active::before {
+      background: #ff69a6;
+      box-shadow: 0 0 8px #ff69a6;
+    }
+    .phase-btn:hover {
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      pointer-events: auto;
+    }
+    .pill-btn {
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid rgba(255, 255, 255, 0.14);
       color: rgba(255, 255, 255, 0.72);
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       font: inherit;
       font-size: 11px;
       cursor: pointer;
-      backdrop-filter: blur(6px);
       transition: background 0.2s, color 0.2s, border-color 0.2s;
     }
-    .btn:hover {
-      background: rgba(255, 145, 190, 0.16);
-      color: #fff;
-      border-color: rgba(255, 175, 210, 0.42);
+    .pill-btn:hover {
+      background: rgba(255, 105, 166, 0.18);
+      border-color: rgba(255, 140, 188, 0.45);
+      color: #ffffff;
     }
 
-    @media (max-width: 859px) {
-      .ambient-glow {
-        background: radial-gradient(circle at 50% 28%, rgba(215, 24, 92, 0.16) 0%, rgba(0, 0, 0, 0) 58%);
-      }
-      .love-card {
-        left: 12px;
-        right: 12px;
-        top: auto;
-        bottom: 52px;
-        width: auto;
-        max-width: 440px;
-        max-height: 37vh;
-        overflow-y: auto;
-        margin: 0 auto;
-        transform: none;
-        padding: 14px 18px;
-        border-radius: 16px;
-        background: linear-gradient(155deg, rgba(22, 5, 14, 0.84), rgba(8, 2, 7, 0.78));
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
-        pointer-events: auto;
-        touch-action: pan-y;
-        animation: fadeUpMobile 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
-      }
-      .love-card.hidden {
-        transform: translateY(14px);
-        pointer-events: none;
-      }
-      @keyframes fadeUpMobile {
-        from { opacity: 0; transform: translateY(16px); }
-        to   { opacity: 1; transform: translateY(0); }
-      }
-      .eyebrow { font-size: 9.5px; letter-spacing: 0.22em; margin-bottom: 2px; }
-      .name { font-size: 36px; padding: 0 12px 2px 14px; margin-left: -14px; margin-bottom: 2px; }
-      .subtitle { font-size: 13.5px; margin-bottom: 8px; }
-      .divider { width: 48px; margin-bottom: 8px; }
-      .message { font-size: 13.8px; line-height: 1.42; }
-      .message p + p { margin-top: 7px; }
-      .signature { margin-top: 8px; font-size: 13px; }
-      .controls {
-        left: 8px;
-        right: 8px;
-        bottom: 10px;
-        gap: 6px;
-        justify-content: center;
-      }
-      .btn {
-        padding: 5px 9px;
-        font-size: 10.5px;
-        backdrop-filter: none;
-        -webkit-backdrop-filter: none;
-        background: rgba(18, 6, 12, 0.78);
-      }
-      .hud { display: none; }
+    @media (max-width: 640px) {
+      .topbar { top: 10px; left: 14px; right: 14px; font-size: 10px; }
+      .counters { top: 36px; left: 14px; gap: 8px; }
+      .counter-block .val { font-size: 18px; }
+      .quote-box { bottom: 54px; font-size: 14px; width: 90vw; }
+      .bottom-bar { left: 12px; right: 12px; bottom: 12px; }
+      .phases { gap: 10px; }
+      .phase-btn { font-size: 10.5px; }
+      .pill-btn { font-size: 10px; padding: 4px 9px; }
     }
   </style>
 </head>
 <body>
   <canvas id="gl"></canvas>
-  <div class="ambient-glow"></div>
 
-  <aside class="love-card" id="loveCard" aria-label="Dedication for Jasmina">
-    <div class="eyebrow">For My Princess</div>
-    <h1 class="name">Jasmina</h1>
-    <div class="subtitle">My Adorable Girl &amp; Forever Wiffy</div>
-    <div class="divider"></div>
-    <div class="message">
-      <p>Every petal here was coded to bloom just for you—yet none of them could ever outshine the sweetness, warmth, and magic you bring into my life.</p>
-      <p>You are my most adorable girl, my sweet wiffy, and the person my heart chooses in every lifetime. I love you the most, Jasmina—more than words could ever hold.</p>
+  <div class="topbar">
+    <div class="title-pill"><span class="dot-live"></span><span>Language_of_Love</span></div>
+    <div id="modeHint">22,186 words · 117 languages</div>
+  </div>
+
+  <div class="counters">
+    <div class="counter-block">
+      <div class="label">sentences</div>
+      <div class="val"><span id="sentCount" style="font-size:inherit;color:inherit;margin:0">0</span><span>/ 22,186</span></div>
     </div>
-    <div class="signature">Always &amp; forever yours ♥</div>
-  </aside>
+    <div class="counter-block">
+      <div class="label">languages</div>
+      <div class="val"><span id="langCount" style="font-size:inherit;color:inherit;margin:0">0</span><span>/ 117</span></div>
+    </div>
+  </div>
 
-  <div class="hud" id="hud">Drag to orbit · Scroll to zoom · Double-click to reset</div>
-  <div class="controls">
-    <button class="btn" id="toggleNote">Note: On</button>
-    <button class="btn" id="toggleAuto">Auto Sway: On</button>
-    <button class="btn" id="toggleWeb">Silk Threads: On</button>
-    <button class="btn" id="resetView">Reset</button>
+  <div class="quote-box" id="quoteBox">
+    Love has no language,<br />yet every language knows how to express it.
+  </div>
+
+  <div class="bottom-bar">
+    <div class="phases" id="phases">
+      <button class="phase-btn active" data-phase="bud">bud</button>
+      <button class="phase-btn" data-phase="stem">stem</button>
+      <button class="phase-btn" data-phase="bloom">bloom</button>
+      <button class="phase-btn" data-phase="quote">quote</button>
+    </div>
+    <div class="actions">
+      <button class="pill-btn" id="replayBtn">Replay</button>
+    </div>
   </div>
 
   <script>
   (() => {
+    const LANGUAGES = [
+      { lang: 'English', text: 'I love you' },
+      { lang: 'Hindi', text: 'मैं तुमसे प्यार करता हूँ' },
+      { lang: 'Bengali', text: 'আমি তোমাকে ভালোবাসি' },
+      { lang: 'Chinese (Simplified)', text: '我爱你' },
+      { lang: 'Chinese (Traditional)', text: '我愛你' },
+      { lang: 'Arabic', text: 'أحبك' },
+      { lang: 'Spanish', text: 'Te quiero' },
+      { lang: 'Spanish (Alt)', text: 'Te amo' },
+      { lang: 'French', text: "Je t'aime" },
+      { lang: 'German', text: 'Ich liebe dich' },
+      { lang: 'Italian', text: 'Ti amo' },
+      { lang: 'Portuguese', text: 'Eu te amo' },
+      { lang: 'Russian', text: 'Я тебя люблю' },
+      { lang: 'Japanese', text: '愛してる' },
+      { lang: 'Korean', text: '사랑합니다' },
+      { lang: 'Korean (Casual)', text: '사랑해' },
+      { lang: 'Turkish', text: 'Seni seviyorum' },
+      { lang: 'Persian', text: 'دوستت دارم' },
+      { lang: 'Hebrew', text: 'אני אוהב אותך' },
+      { lang: 'Urdu', text: 'میں تم سے محبت کرتا ہوں' },
+      { lang: 'Punjabi', text: 'ਮੈਂ ਤੈਨੂੰ ਪਿਆਰ ਕਰਦਾ ਹਾਂ' },
+      { lang: 'Tamil', text: 'நான் உன்னை காதலிக்கிறேன்' },
+      { lang: 'Telugu', text: 'నేను నిన్ను ప్రేమిస్తున్నాను' },
+      { lang: 'Malayalam', text: 'ഞാൻ നിന്നെ സ്നേহിക്കുന്നു' },
+      { lang: 'Kannada', text: 'ನಾನು ನಿನ್ನನ್ನು ಪ್ರೀತಿಸುತ್ತೇನೆ' },
+      { lang: 'Marathi', text: 'मी तुझ्यावर प्रेम करतो' },
+      { lang: 'Gujarati', text: 'હું તને પ્રેમ કરું છું' },
+      { lang: 'Nepali', text: 'म तिमीलाई माया गर्छु' },
+      { lang: 'Sanskrit', text: 'अहं त्वयि स्निह्यामि' },
+      { lang: 'Odia', text: 'ମୁଁ ତୁମକୁ ଭଲ ପାଏ' },
+      { lang: 'Sinhala', text: 'මම ඔයාට ආදරෙයි' },
+      { lang: 'Thai', text: 'ฉันรักคุณ' },
+      { lang: 'Vietnamese', text: 'Anh yêu em' },
+      { lang: 'Indonesian', text: 'Saya cinta kamu' },
+      { lang: 'Malay', text: 'Saya cintakan awak' },
+      { lang: 'Filipino', text: 'Mahal kita' },
+      { lang: 'Javanese', text: 'Aku tresna marang kowe' },
+      { lang: 'Sundanese', text: 'Abdi bogoh ka anjeun' },
+      { lang: 'Cebuano', text: 'Gihigugma tika' },
+      { lang: 'Khmer', text: 'ខ្ញុំស្រឡាញ់អ្នក' },
+      { lang: 'Lao', text: 'ຂ້ອຍຮັກເຈົ້າ' },
+      { lang: 'Burmese', text: 'ချစ်တယ်' },
+      { lang: 'Pashto', text: 'زه تا سره مینه لرم' },
+      { lang: 'Yiddish', text: 'איך האב דיך ליב' },
+      { lang: 'Georgian', text: 'მიყვარხარ' },
+      { lang: 'Armenian', text: 'Ես քեզ սիրում եմ' },
+      { lang: 'Kazakh', text: 'Мен сені жақсы көремін' },
+      { lang: 'Uzbek', text: 'Men seni sevaman' },
+      { lang: 'Azerbaijani', text: 'Mən səni sevirəm' },
+      { lang: 'Turkmen', text: 'Men seni söýýärin' },
+      { lang: 'Kyrgyz', text: 'Мен сени сүйөм' },
+      { lang: 'Tatar', text: 'Мин сине яратам' },
+      { lang: 'Mongolian', text: 'Би чамд хайртай' },
+      { lang: 'Ukrainian', text: 'Я тебе кохаю' },
+      { lang: 'Belarusian', text: 'Я цябе кахаю' },
+      { lang: 'Polish', text: 'Kocham cię' },
+      { lang: 'Czech', text: 'Miluji tě' },
+      { lang: 'Slovak', text: 'Ľúbim ťa' },
+      { lang: 'Hungarian', text: 'Szeretlek' },
+      { lang: 'Romanian', text: 'Te iubesc' },
+      { lang: 'Bulgarian', text: 'Обичам те' },
+      { lang: 'Serbian', text: 'Волим те' },
+      { lang: 'Croatian', text: 'Volim te' },
+      { lang: 'Bosnian', text: 'Volim te' },
+      { lang: 'Slovenian', text: 'Ljubim te' },
+      { lang: 'Macedonian', text: 'Те сакам' },
+      { lang: 'Greek', text: 'Σ’ αγαπώ' },
+      { lang: 'Albanian', text: 'Të dua' },
+      { lang: 'Dutch', text: 'Ik hou van jou' },
+      { lang: 'Afrikaans', text: 'Ek het jou lief' },
+      { lang: 'West Frisian', text: 'Ik hâld fan dy' },
+      { lang: 'Luxembourgish', text: 'Ech hunn dech gär' },
+      { lang: 'Danish', text: 'Jeg elsker dig' },
+      { lang: 'Swedish', text: 'Jag älskar dig' },
+      { lang: 'Norwegian', text: 'Jeg elsker deg' },
+      { lang: 'Icelandic', text: 'Ég elska þig' },
+      { lang: 'Faroese', text: 'Eg elski teg' },
+      { lang: 'Finnish', text: 'Minä rakastan sinua' },
+      { lang: 'Estonian', text: 'Ma armastan sind' },
+      { lang: 'Latvian', text: 'Es tevi mīlu' },
+      { lang: 'Lithuanian', text: 'Aš tave myliu' },
+      { lang: 'Irish', text: 'Tá grá agam duit' },
+      { lang: 'Scottish Gaelic', text: 'Tha gaol agam ort' },
+      { lang: 'Welsh', text: "Rwy'n dy garu di" },
+      { lang: 'Basque', text: 'Maite zaitut' },
+      { lang: 'Catalan', text: "T'estimo" },
+      { lang: 'Galician', text: 'Quérote' },
+      { lang: 'Corsican', text: 'Ti tengu caru' },
+      { lang: 'Maltese', text: 'Inħobbok' },
+      { lang: 'Latin', text: 'Te amo' },
+      { lang: 'Esperanto', text: 'Mi amas vin' },
+      { lang: 'Swahili', text: 'Nakupenda' },
+      { lang: 'Zulu', text: 'Ngiyakuthanda' },
+      { lang: 'Xhosa', text: 'Ndiyakuthanda' },
+      { lang: 'Shona', text: 'Ndinokuda' },
+      { lang: 'Yoruba', text: 'Mo ni ife re' },
+      { lang: 'Igbo', text: 'A hụrụ m gị n’anya' },
+      { lang: 'Hausa', text: 'Ina son ka' },
+      { lang: 'Somali', text: 'Waan ku jeclahay' },
+      { lang: 'Amharic', text: 'እወድሻለሁ' },
+      { lang: 'Malagasy', text: 'Tiako ianao' },
+      { lang: 'Kinyarwanda', text: 'Ndagukunda' },
+      { lang: 'Tswana', text: 'Ke a go rata' },
+      { lang: 'Sotho', text: 'Ke a o rata' },
+      { lang: 'Chichewa', text: 'Ndimakukonda' },
+      { lang: 'Lingala', text: 'Nalingi yo' },
+      { lang: 'Tsonga', text: 'Ndza ku rhandza' },
+      { lang: 'Samoan', text: 'Ou te alofa ia te oe' },
+      { lang: 'Tongan', text: "'Oku ou 'ofa atu" },
+      { lang: 'Fijian', text: 'Au domoni iko' },
+      { lang: 'Hawaiian', text: 'Aloha wau iā ʻoe' },
+      { lang: 'Maori', text: 'Kei te aroha au ki a koe' },
+      { lang: 'Haitian Creole', text: 'Mwen renmen ou' },
+      { lang: 'Quechua', text: 'Kuyayki' },
+      { lang: 'Guarani', text: 'Rohayhu' },
+      { lang: 'Kurdish (Kurmanji)', text: 'Ez ji te hez dikim' },
+      { lang: 'Tajik', text: 'Ман туро дӯст медорам' }
+    ];
+
+    const TOTAL_SENTENCES = 22186;
+    const TOTAL_LANGS = LANGUAGES.length; // 117
+
     const canvas = document.getElementById('gl');
-    const gl = canvas.getContext('webgl', {
+    const gl = canvas.getContext('webgl2', {
       antialias: true,
       alpha: false,
       powerPreference: 'high-performance'
     });
+
     if (!gl) {
-      document.body.innerHTML = '<p style="color:#fff;padding:24px">WebGL is required to view this scene.</p>';
+      document.body.innerHTML = '<p style="color:#fff;padding:24px">WebGL 2 is required to view this scene.</p>';
       return;
     }
 
-    const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 860;
-    const density = isMobile ? 0.38 : 1.0;
-    const mobilePtBoost = isMobile ? 1.24 : 1.0;
+    const isMobile = /Mobi|Android|iPhone|iPad|iPod/i.test(navigator.userAgent) || window.innerWidth < 700;
 
-    // Deterministic PRNG for reproducible organic placement
-    let seed = 133742;
-    function rand(min = 0, max = 1) {
-      seed = (seed * 1664525 + 1013904223) >>> 0;
-      const t = seed / 4294967296;
-      return min + (max - min) * t;
+    // 1. Build 2048x2048 Text Atlas containing all 117 phrases
+    const ATLAS_SIZE = 2048;
+    const COLS = 8;
+    const ROWS = 15; // 8 * 15 = 120 slots >= 117
+    const CELL_W = ATLAS_SIZE / COLS; // 256
+    const CELL_H = Math.floor(ATLAS_SIZE / ROWS); // 136
+
+    const atlasCanvas = document.createElement('canvas');
+    atlasCanvas.width = ATLAS_SIZE;
+    atlasCanvas.height = ATLAS_SIZE;
+    const actx = atlasCanvas.getContext('2d');
+    actx.clearRect(0, 0, ATLAS_SIZE, ATLAS_SIZE);
+    actx.textAlign = 'center';
+    actx.textBaseline = 'middle';
+    actx.fillStyle = '#ffffff';
+
+    const uvMeta = [];
+    for (let i = 0; i < TOTAL_LANGS; i++) {
+      const col = i % COLS;
+      const row = Math.floor(i / COLS);
+      const x = col * CELL_W;
+      const y = row * CELL_H;
+      const phrase = LANGUAGES[i].text;
+
+      let fontSize = 46;
+      actx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif`;
+      let measured = actx.measureText(phrase).width;
+      const maxW = CELL_W - 22;
+      if (measured > maxW) {
+        fontSize = Math.max(18, Math.floor(fontSize * (maxW / measured)));
+        actx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans", Arial, sans-serif`;
+        measured = actx.measureText(phrase).width;
+      }
+
+      // Crisp pure white glyphs (zero dark shadow/halo bleed)
+      actx.fillText(phrase, x + CELL_W * 0.5, y + CELL_H * 0.5);
+
+      const padW = Math.min(CELL_W - 6, Math.max(64, measured + 16));
+      const padH = Math.min(CELL_H - 8, fontSize * 1.48);
+      const u0 = (x + (CELL_W - padW) * 0.5) / ATLAS_SIZE;
+      const v0 = (y + (CELL_H - padH) * 0.5) / ATLAS_SIZE;
+      const uW = padW / ATLAS_SIZE;
+      const vH = padH / ATLAS_SIZE;
+      uvMeta.push({ u0, v0, uW, vH, aspect: padW / padH });
     }
 
-    // 3D vector helpers
+    const atlasTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasCanvas);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+
+    // Deterministic PRNG
+    let seed = 918273;
+    function rand(min = 0, max = 1) {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return min + (max - min) * (seed / 4294967296);
+    }
+
     const v3 = {
       add: (a, b) => [a[0] + b[0], a[1] + b[1], a[2] + b[2]],
       sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]],
@@ -277,7 +439,6 @@
         a[2] * b[0] - a[0] * b[2],
         a[0] * b[1] - a[1] * b[0]
       ],
-      len: (a) => Math.hypot(a[0], a[1], a[2]),
       norm: (a) => {
         const l = Math.hypot(a[0], a[1], a[2]) || 1;
         return [a[0] / l, a[1] / l, a[2] / l];
@@ -306,573 +467,430 @@
       ];
     }
 
-    // Geometry buffers:
-    // SOLID_PTS: core surface particles (depth-tested, alpha-blended)
-    // GLOW_PTS:  fuzzy halo, pollen & sparkle particles (additive)
-    // HAIR_LINES: fine fuzzy margin filaments (additive)
-    // CONN_LINES: delicate silk connective strands across petals & blooms (additive)
-    const SOLID_PTS = [];
-    const GLOW_PTS = [];
-    const HAIR_LINES = [];
-    const CONN_LINES = [];
-    const surfSamples = [];
+    // 2. Build 22,186 3D Rose Word Instances
+    // Per-instance float layout (25 floats = 100 bytes):
+    // budPos(3), openPos(3), budRight(3), budUp(3), openRight(3), openUp(3),
+    // colorBud(3), colorOpen(3), uvRect(4), meta(4) -> 32 floats
+    const FLOATS_PER_INST = 32;
+    const instData = new Float32Array(TOTAL_SENTENCES * FLOATS_PER_INST);
+    let instIdx = 0;
 
-    // Stride = 9 floats: x, y, z, r, g, b, a, size, phase
-    function put(buf, pos, col, alpha, size, phase) {
-      buf.push(pos[0], pos[1], pos[2], col[0], col[1], col[2], alpha, size, phase);
+    function pushWord(
+      budPos, openPos,
+      budRight, budUp,
+      openRight, openUp,
+      colBud, colOpen,
+      scaleH, spawnTime, layerT, partType
+    ) {
+      if (instIdx >= TOTAL_SENTENCES) return;
+      const langIdx = Math.floor(rand(0, TOTAL_LANGS));
+      const uv = uvMeta[langIdx];
+      const w = scaleH * uv.aspect;
+      const h = scaleH;
+      const br = v3.mul(v3.norm(budRight), w);
+      const bu = v3.mul(v3.norm(budUp), h);
+      const or = v3.mul(v3.norm(openRight), w);
+      const ou = v3.mul(v3.norm(openUp), h);
+
+      const off = instIdx * FLOATS_PER_INST;
+      instData[off + 0] = budPos[0];
+      instData[off + 1] = budPos[1];
+      instData[off + 2] = budPos[2];
+
+      instData[off + 3] = openPos[0];
+      instData[off + 4] = openPos[1];
+      instData[off + 5] = openPos[2];
+
+      instData[off + 6] = br[0];
+      instData[off + 7] = br[1];
+      instData[off + 8] = br[2];
+
+      instData[off + 9] = bu[0];
+      instData[off + 10] = bu[1];
+      instData[off + 11] = bu[2];
+
+      instData[off + 12] = or[0];
+      instData[off + 13] = or[1];
+      instData[off + 14] = or[2];
+
+      instData[off + 15] = ou[0];
+      instData[off + 16] = ou[1];
+      instData[off + 17] = ou[2];
+
+      instData[off + 18] = colBud[0];
+      instData[off + 19] = colBud[1];
+      instData[off + 20] = colBud[2];
+
+      instData[off + 21] = colOpen[0];
+      instData[off + 22] = colOpen[1];
+      instData[off + 23] = colOpen[2];
+
+      instData[off + 24] = uv.u0;
+      instData[off + 25] = uv.v0;
+      instData[off + 26] = uv.uW;
+      instData[off + 27] = uv.vH;
+
+      instData[off + 28] = spawnTime;
+      instData[off + 29] = layerT;
+      instData[off + 30] = partType;
+      instData[off + 31] = rand(0, 6.28318);
+      instIdx++;
     }
 
-    function putLine(buf, p0, p1, col0, col1, alpha, phase) {
-      put(buf, p0, col0, alpha, 1.0, phase);
-      put(buf, p1, col1, alpha, 1.0, phase);
-    }
+    // Parametric petal point & tangent frame for both bud and bloom states
+    function samplePetalPoint(phi, layerT, u, v, isBud) {
+      const radialDir = [Math.cos(phi), 0, Math.sin(phi)];
+      const tangDir = [-Math.sin(phi), 0, Math.cos(phi)];
 
-    // Quadratic Bezier stem from flower back through mid curve to bouquet root
-    function addStem(head, back, root, radius = 0.026, tint = [0.22, 0.56, 0.16]) {
-      const ctrl = v3.mix(back, [root[0] * 0.5 + back[0] * 0.5, root[1] + 0.55, root[2]], 0.48);
-      const steps = Math.round(110 * (isMobile ? 0.6 : 1.0));
-      const ringPts = isMobile ? 8 : 12;
+      // Distinct cupped rose petal geometry
+      const len = isBud
+        ? (0.94 + 0.16 * layerT)
+        : (0.78 + 0.62 * Math.pow(layerT, 0.72));
+      const width = isBud
+        ? (0.28 + 0.14 * layerT)
+        : (0.36 + 0.46 * Math.pow(layerT, 0.68));
 
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        const u = 1 - t;
-        // First short rigid segment from head -> back, then Bezier back -> root
-        let p, tan;
-        if (t < 0.16) {
-          const st = t / 0.16;
-          p = v3.mix(head, back, st);
-          tan = v3.norm(v3.sub(back, head));
-        } else {
-          const bt = (t - 0.16) / 0.84;
-          const bu = 1 - bt;
-          p = [
-            bu * bu * back[0] + 2 * bu * bt * ctrl[0] + bt * bt * root[0],
-            bu * bu * back[1] + 2 * bu * bt * ctrl[1] + bt * bt * root[1],
-            bu * bu * back[2] + 2 * bu * bt * ctrl[2] + bt * bt * root[2]
-          ];
-          tan = v3.norm([
-            2 * bu * (ctrl[0] - back[0]) + 2 * bt * (root[0] - ctrl[0]),
-            2 * bu * (ctrl[1] - back[1]) + 2 * bt * (root[1] - ctrl[1]),
-            2 * bu * (ctrl[2] - back[2]) + 2 * bt * (root[2] - ctrl[2])
-          ]);
-        }
+      // Rounded rose petal silhouette (narrow base, lush upper dome)
+      const wEnv = Math.sin(Math.pow(u, 0.48) * Math.PI * 0.94) * (0.58 + 0.42 * Math.sin(u * Math.PI * 0.8));
+      const across = v * width * wEnv;
 
-        const { right, up } = basisFromDir(tan);
-        const rHere = radius * (1.05 - 0.25 * t) * (t < 0.08 ? 1.25 : 1.0);
-        for (let k = 0; k < ringPts; k++) {
-          const ang = (k / ringPts) * Math.PI * 2 + rand(-0.2, 0.2);
-          const radial = v3.add(v3.mul(right, Math.cos(ang)), v3.mul(up, Math.sin(ang)));
-          const pos = v3.add(p, v3.mul(radial, rHere * rand(0.82, 1.08)));
-          const shade = 0.65 + 0.35 * Math.max(0, radial[1] * 0.6 + radial[2] * 0.7);
-          const col = [
-            tint[0] * shade + rand(-0.02, 0.03),
-            tint[1] * shade + rand(-0.02, 0.04),
-            tint[2] * shade + rand(-0.01, 0.02)
-          ];
-          put(SOLID_PTS, pos, col, 0.96, rand(3.2, 5.2) * mobilePtBoost, rand(0, 6.28));
+      // Cupped upward angles: inner petals swirl tight, outer petals open into a deep bowl
+      const tilt = isBud
+        ? (0.04 + 0.18 * Math.pow(layerT, 1.15))
+        : (0.14 + 0.86 * Math.pow(layerT, 0.85));
 
-          if (rand() < 0.07 * density) {
-            const tip = v3.add(pos, v3.mul(radial, rand(0.015, 0.04)));
-            putLine(HAIR_LINES, pos, tip, [0.55, 0.85, 0.42], [0.9, 1.0, 0.85], 0.14, rand(0, 6.28));
-          }
-        }
-      }
-    }
+      // Deep concave bowl curvature + gentle outward lip curl at top rim
+      const cup = 0.16 * (1 - v * v) * Math.sin(u * Math.PI);
+      const curlBack = isBud
+        ? -0.32 * Math.pow(u, 2.1) * (1 - 0.3 * layerT)
+        : 0.32 * Math.pow(Math.max(0, u - 0.65), 1.55) * (0.3 + 0.85 * layerT);
 
-    // Long pointed lily leaf
-    function addLeaf(base, dir, length = 0.85, width = 0.16) {
-      const { fwd, right, up } = basisFromDir(dir);
-      const count = Math.round(2400 * density);
+      // Distinct concentric tier stepping so individual petal layers remain clearly visible
+      const tier = Math.floor(layerT * 5.999) / 5.0;
+      const baseR = isBud ? (0.04 + 0.28 * tier) : (0.04 + 0.34 * tier);
+      const baseY = isBud ? (0.02 + 0.04 * (1 - tier)) : (0.04 - 0.16 * tier);
 
-      for (let i = 0; i < count; i++) {
-        const u = Math.pow(rand(), 0.9);
-        const edgeBias = rand() < 0.32 ? (rand() < 0.5 ? -1 : 1) * rand(0.84, 1.0) : rand(-1, 1);
-        const v = edgeBias;
+      const effTilt = tilt + curlBack;
+      const rReach = baseR + Math.sin(effTilt) * (u * len) - cup * Math.sin(tilt);
+      const yReach = baseY + Math.cos(effTilt) * (u * len) + cup * Math.cos(tilt);
 
-        const wProfile = Math.sin(Math.pow(u, 0.65) * Math.PI) * (1 - 0.18 * u);
-        const archDrop = -0.28 * u * u * length;
-        const cup = 0.03 * v * v * (1 - u * 0.5);
-        const twist = 0.08 * Math.sin(u * 4.2) * v;
-
-        const along = u * length;
-        const across = v * width * wProfile;
-        const normalDisp = archDrop + cup + twist;
-
-        let pos = v3.add(base, v3.mul(fwd, along));
-        pos = v3.add(pos, v3.mul(right, across));
-        pos = v3.add(pos, v3.mul(up, normalDisp));
-
-        const midrib = Math.exp(-Math.pow(v / 0.15, 2));
-        const baseColor = [0.16, 0.48, 0.12];
-        const midColor = [0.48, 0.78, 0.22];
-        const tipColor = [0.34, 0.62, 0.18];
-        let col = mixColor(baseColor, midColor, midrib * 0.75);
-        col = mixColor(col, tipColor, u * 0.45);
-        col = [
-          col[0] + rand(-0.03, 0.03),
-          col[1] + rand(-0.04, 0.04),
-          col[2] + rand(-0.02, 0.02)
-        ];
-
-        const isMargin = Math.abs(v) > 0.88 || u > 0.92;
-        if (isMargin) {
-          col = mixColor(col, [0.85, 0.96, 0.78], 0.42);
-        }
-
-        put(SOLID_PTS, pos, col, 0.95, rand(2.6, 4.8) * mobilePtBoost, rand(0, 6.28));
-
-        if (isMargin && rand() < 0.28 * (isMobile ? 0.55 : 1.0)) {
-          const outDir = v3.norm(v3.add(v3.mul(right, Math.sign(v) * 0.85), v3.mul(up, 0.35)));
-          const tip = v3.add(pos, v3.mul(outDir, rand(0.015, 0.055)));
-          putLine(HAIR_LINES, pos, tip, [0.75, 0.95, 0.72], [1, 1, 1], 0.16, rand(0, 6.28));
-        }
-        if (rand() < 0.06) surfSamples.push(pos);
-      }
-    }
-
-    // Closed green lily bud
-    function addBud(center, dir, scale = 0.72) {
-      const { fwd, right, up } = basisFromDir(dir);
-      const count = Math.round(4200 * density);
-      const len = 0.72 * scale;
-      const maxR = 0.17 * scale;
-
-      for (let i = 0; i < count; i++) {
-        const u = rand();
-        const theta = rand(0, Math.PI * 2);
-        // 3-lobed ribbed cross-section of a lily bud
-        const rib = 1.0 + 0.13 * Math.cos(theta * 3) + 0.06 * Math.cos(theta * 6);
-        const env = Math.sin(Math.pow(u, 0.65) * Math.PI) * (1 - 0.15 * u);
-        const r = maxR * env * rib;
-
-        const radial = v3.add(v3.mul(right, Math.cos(theta)), v3.mul(up, Math.sin(theta)));
-        const pos = v3.add(v3.add(center, v3.mul(fwd, (u - 0.15) * len)), v3.mul(radial, r));
-
-        const seam = Math.pow(Math.max(0, Math.cos(theta * 3)), 4);
-        let col = mixColor([0.28, 0.56, 0.14], [0.68, 0.82, 0.32], u * 0.65);
-        col = mixColor(col, [0.88, 0.94, 0.65], seam * 0.45);
-        if (u > 0.75 && seam > 0.4) {
-          col = mixColor(col, [0.85, 0.45, 0.55], 0.25);
-        }
-        col = [col[0] + rand(-0.03, 0.03), col[1] + rand(-0.03, 0.03), col[2] + rand(-0.02, 0.02)];
-
-        put(SOLID_PTS, pos, col, 0.96, rand(2.6, 4.6) * mobilePtBoost, rand(0, 6.28));
-
-        if ((seam > 0.65 || u > 0.85) && rand() < 0.22 * (isMobile ? 0.55 : 1.0)) {
-          const tip = v3.add(pos, v3.mul(v3.norm(v3.add(radial, v3.mul(fwd, 0.35))), rand(0.02, 0.06)));
-          putLine(HAIR_LINES, pos, tip, [0.85, 0.96, 0.75], [1, 1, 1], 0.16, rand(0, 6.28));
-        }
-        if (rand() < 0.08) surfSamples.push(pos);
-      }
-    }
-
-    // Full Stargazer lily (or wilted lily when opts.wilt is true)
-    function addLily(center, dir, scale = 1.0, opts = {}) {
-      const wilt = !!opts.wilt;
-      const totalPts = opts.n || (wilt ? 14000 : 34000);
-      const { fwd, right, up } = basisFromDir(dir);
-      const roll = opts.roll ?? rand(0, Math.PI / 3);
-
-      // Pre-generate deterministic Stargazer petal spot centers per petal
-      const petalSpots = [];
-      for (let p = 0; p < 6; p++) {
-        const spots = [];
-        const spotCount = wilt ? 14 : 30;
-        for (let s = 0; s < spotCount; s++) {
-          spots.push({
-            u: rand(0.16, 0.72),
-            v: rand(-0.68, 0.68),
-            r: rand(0.013, 0.030)
-          });
-        }
-        petalSpots.push(spots);
-      }
-
-      const ptsPerPetal = Math.floor((totalPts * 0.86) / 6);
-
-      for (let p = 0; p < 6; p++) {
-        const isInner = p % 2 === 1;
-        const ang = roll + (p * Math.PI) / 3;
-        const pOut = v3.add(v3.mul(right, Math.cos(ang)), v3.mul(up, Math.sin(ang)));
-        const pSide = v3.cross(fwd, pOut);
-        const spots = petalSpots[p];
-
-        const petalLen = (isInner ? 0.98 : 0.94) * scale * (wilt ? 0.88 : 1.0);
-        const petalWidth = (isInner ? 0.31 : 0.27) * scale * (wilt ? 0.74 : 1.0);
-
-        for (let i = 0; i < ptsPerPetal; i++) {
-          const u = Math.pow(rand(), 0.85);
-          // Concentrate extra points near petal margins for crisp white luminous borders
-          const edgePick = rand();
-          let v;
-          if (edgePick < 0.24) {
-            v = (rand() < 0.5 ? -1 : 1) * rand(0.86, 1.0);
-          } else {
-            v = rand(-1, 1);
-          }
-
-          const widthEnv = Math.sin(Math.pow(u, 0.58) * Math.PI) * (1.0 - 0.12 * u);
-          const across = v * petalWidth * widthEnv;
-
-          // Lily trumpet opening + graceful backward tip recurve
-          let radialReach, fwdReach;
-          if (wilt) {
-            radialReach = petalLen * (0.28 * Math.sin(u * 1.4) + 0.22 * u);
-            fwdReach = petalLen * (0.15 + 0.78 * u - 0.12 * Math.sin(u * Math.PI));
-          } else {
-            const spread = isInner ? 0.84 : 0.90;
-            radialReach = petalLen * (Math.pow(u, 0.82) * spread + 0.06 * Math.sin(u * Math.PI));
-            // Cup forward in throat, flare outward, curl gracefully back near tip
-            fwdReach = petalLen * (
-              0.46 * Math.sin(u * 2.15) - 0.34 * Math.pow(Math.max(0, u - 0.42), 1.8)
-            ) + (isInner ? 0.03 * scale : 0.0);
-          }
-
-          // Central keel groove + cup + delicate organic edge ruffle
-          const keel = -0.025 * scale * Math.exp(-Math.pow(v / 0.18, 2)) * Math.sin(u * Math.PI);
-          const cup = 0.045 * scale * (v * v) * Math.sin(u * Math.PI);
-          const ruffle = (wilt ? 0.032 : 0.018) * scale *
-            Math.sin(u * 13.0 + p * 1.9) * Math.pow(Math.abs(v), 1.5) * Math.sin(u * Math.PI);
-
-          const pos = v3.add(
-            center,
-            v3.add(
-              v3.mul(pOut, radialReach + (wilt ? 0 : cup)),
-              v3.add(
-                v3.mul(pSide, across),
-                v3.mul(fwd, fwdReach + keel + ruffle)
-              )
-            )
-          );
-
-          // Petal color palette
-          let col;
-          const midribStrength = Math.exp(-Math.pow(v / (0.18 * (1 - 0.45 * u) + 0.04), 2));
-          const throat = Math.exp(-Math.pow(u / 0.24, 2));
-          const rim = Math.max(
-            smoothstep(0.76, 0.98, Math.abs(v)),
-            smoothstep(0.90, 1.0, u)
-          );
-
-          if (wilt) {
-            const paleGreen = [0.46, 0.56, 0.20];
-            const ochre = [0.76, 0.72, 0.34];
-            const dryTip = [0.62, 0.48, 0.32];
-            col = mixColor(paleGreen, ochre, 0.45 + 0.4 * Math.sin(u * Math.PI));
-            col = mixColor(col, dryTip, smoothstep(0.65, 1.0, u) * 0.7);
-            col = mixColor(col, [0.92, 0.92, 0.78], rim * 0.55);
-          } else {
-            const deepMagenta = [0.76, 0.05, 0.28];
-            const brightPink = [0.96, 0.14, 0.44];
-            const limeThroat = [0.48, 0.78, 0.16];
-            const yellowMid = [0.88, 0.90, 0.24];
-            const blushWhite = [1.0, 0.94, 0.97];
-
-            col = mixColor(deepMagenta, brightPink, 0.4 + 0.55 * Math.sin(u * Math.PI));
-            // Yellow-green midrib stripe fading out toward u=0.72
-            const stripeFade = 1.0 - smoothstep(0.28, 0.78, u);
-            const midColor = mixColor(limeThroat, yellowMid, smoothstep(0.08, 0.42, u));
-            col = mixColor(col, midColor, Math.min(1, midribStrength * stripeFade * 1.15 + throat * 0.85));
-            // Crisp white Stargazer border
-            col = mixColor(col, blushWhite, rim * 0.92);
-          }
-
-          // Dark maroon/crimson raised spots (papillae)
-          let isSpot = false;
-          if (u > 0.14 && u < 0.78 && Math.abs(v) < 0.76) {
-            for (let s = 0; s < spots.length; s++) {
-              const sp = spots[s];
-              const du = (u - sp.u) * 1.5;
-              const dv = (v - sp.v) * 0.85;
-              if (du * du + dv * dv < sp.r * sp.r) {
-                isSpot = true;
-                break;
-              }
-            }
-          }
-          if (isSpot) {
-            col = wilt ? [0.26, 0.18, 0.12] : [0.24, 0.018, 0.075];
-          }
-
-          col = [
-            Math.max(0, Math.min(1, col[0] + rand(-0.025, 0.025))),
-            Math.max(0, Math.min(1, col[1] + rand(-0.025, 0.025))),
-            Math.max(0, Math.min(1, col[2] + rand(-0.025, 0.025)))
-          ];
-
-          const ptSize = (isSpot ? rand(3.2, 4.8) : (rim > 0.5 ? rand(3.2, 5.2) : rand(4.5, 7.2))) * mobilePtBoost;
-          put(SOLID_PTS, pos, col, isSpot ? 0.98 : 0.96, ptSize, rand(0, 6.28));
-
-          // Soft white halo dust & feathery fuzzy edge hairs along petal margins
-          if (rim > 0.45 && rand() < (wilt ? 0.28 : 0.42) * (isMobile ? 0.55 : 1.0)) {
-            const fuzzDir = v3.norm(v3.add(
-              v3.mul(pSide, Math.sign(v) * rand(0.45, 1.0)),
-              v3.add(v3.mul(pOut, rand(0.2, 0.85) + u * 0.35), v3.mul(fwd, rand(-0.4, 0.45)))
-            ));
-            const hairLen = rand(0.012, 0.052) * scale * (0.55 + 0.65 * rim);
-            const tip = v3.add(pos, v3.mul(fuzzDir, hairLen));
-            const hCol = wilt ? [0.92, 0.92, 0.82] : [1.0, 0.96, 0.98];
-            putLine(HAIR_LINES, pos, tip, hCol, [1, 1, 1], wilt ? 0.10 : 0.15, rand(0, 6.28));
-            if (rand() < 0.55) {
-              put(GLOW_PTS, v3.mix(pos, tip, rand(0.2, 0.9)), hCol, 0.24, rand(2.2, 4.4), rand(0, 6.28));
-            }
-          }
-
-          if (rand() < 0.07) {
-            surfSamples.push(pos);
-          }
-        }
-      }
-
-      // 6 Stamens (filaments + orange-amber anthers)
-      for (let s = 0; s < 6; s++) {
-        const ang = roll + (s * Math.PI) / 3 + 0.26;
-        const sOut = v3.add(v3.mul(right, Math.cos(ang)), v3.mul(up, Math.sin(ang)));
-        const sLen = (wilt ? 0.42 : 0.62) * scale;
-        const filCount = 130;
-        let tipPos = center;
-
-        for (let i = 0; i <= filCount; i++) {
-          const t = i / filCount;
-          const reachR = sLen * (0.28 * Math.sin(t * 2.2) + 0.14 * t);
-          const reachF = sLen * (t * 0.95 - 0.12 * t * t) * (wilt ? 0.85 : 1.0);
-          const pos = v3.add(center, v3.add(v3.mul(sOut, reachR), v3.mul(fwd, reachF)));
-          tipPos = pos;
-
-          const fCol = mixColor([0.52, 0.82, 0.22], [0.94, 0.88, 0.46], t);
-          put(SOLID_PTS, pos, fCol, 0.96, rand(2.5, 4.0), rand(0, 6.28));
-        }
-
-        // Anther capsule at tip
-        const antherAxis = v3.norm(v3.add(v3.mul(sOut, 0.85), v3.mul(fwd, 0.45)));
-        const antherPerp = v3.norm(v3.cross(antherAxis, fwd));
-        const antherUp = v3.norm(v3.cross(antherPerp, antherAxis));
-        const aLen = 0.095 * scale;
-        const aRad = 0.022 * scale;
-        for (let k = 0; k < 140; k++) {
-          const along = rand(-1, 1) * aLen;
-          const phi = rand(0, Math.PI * 2);
-          const rr = aRad * Math.sqrt(Math.max(0.05, 1 - Math.pow(along / aLen, 2)));
-          const offset = v3.add(
-            v3.mul(antherAxis, along),
-            v3.add(v3.mul(antherPerp, Math.cos(phi) * rr), v3.mul(antherUp, Math.sin(phi) * rr))
-          );
-          const pos = v3.add(tipPos, offset);
-          const aCol = wilt
-            ? mixColor([0.52, 0.34, 0.14], [0.76, 0.58, 0.24], rand())
-            : mixColor([0.85, 0.34, 0.04], [1.0, 0.68, 0.12], rand());
-          put(SOLID_PTS, pos, aCol, 0.98, rand(3.0, 5.2), rand(0, 6.28));
-          if (!wilt && rand() < 0.15) {
-            put(GLOW_PTS, pos, [1.0, 0.78, 0.28], 0.32, rand(3.0, 5.5), rand(0, 6.28));
-          }
-        }
-      }
-
-      // Central Pistil (green style + 3-lobed stigma)
-      const pLen = (wilt ? 0.50 : 0.72) * scale;
-      let stigmaCenter = center;
-      for (let i = 0; i <= 150; i++) {
-        const t = i / 150;
-        const arch = Math.sin(t * Math.PI) * 0.06 * scale;
-        const pos = v3.add(center, v3.add(v3.mul(fwd, t * pLen), v3.mul(up, arch)));
-        stigmaCenter = pos;
-        const pCol = mixColor([0.42, 0.76, 0.18], [0.76, 0.92, 0.32], t);
-        put(SOLID_PTS, pos, pCol, 0.96, rand(3.2, 4.8), rand(0, 6.28));
-      }
-      // 3-lobed stigma head
-      for (let k = 0; k < 110; k++) {
-        const lobe = Math.floor(rand(0, 3));
-        const la = roll + (lobe * Math.PI * 2) / 3;
-        const lDir = v3.add(v3.mul(right, Math.cos(la)), v3.mul(up, Math.sin(la)));
-        const pos = v3.add(
-          stigmaCenter,
-          v3.add(v3.mul(lDir, rand(0, 0.036 * scale)), v3.mul(fwd, rand(-0.01, 0.025 * scale)))
-        );
-        put(SOLID_PTS, pos, [0.78, 0.94, 0.28], 0.98, rand(3.0, 5.0), rand(0, 6.28));
-      }
-    }
-
-    function smoothstep(e0, e1, x) {
-      const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
-      return t * t * (3 - 2 * t);
-    }
-
-    function buildScene() {
-      const F = [
-        { c: [-0.46, 0.52, 0.14], a: [-0.28, 0.18, 0.94], l: 0.90, roll: 0.25 },
-        { c: [0.54, 0.36, 0.22], a: [0.30, 0.06, 0.95], l: 0.92, roll: 0.78 },
-        { c: [-0.44, -0.34, 0.28], a: [-0.30, -0.22, 0.93], l: 0.88, roll: 0.52 }
+      // Gentle heart-dip at top center of each petal & subtle wrap around bud axis
+      const topCurve = -0.05 * len * Math.pow(u, 2.0) * (v * v);
+      const wrapAngle = v * (isBud ? 0.52 : 0.36) * Math.sin(u * Math.PI * 0.85);
+      const cosW = Math.cos(wrapAngle);
+      const sinW = Math.sin(wrapAngle);
+      const wr = [
+        radialDir[0] * cosW - tangDir[0] * sinW,
+        0,
+        radialDir[2] * cosW - tangDir[2] * sinW
       ];
-      const wAlt = { c: [0.74, -0.34, -0.02], a: [0.22, -0.94, 0.26], l: 0.84 };
-      const bud = { c: [0.24, 1.02, -0.16], a: [0.10, 0.96, 0.24], l: 0.74 };
-      const root = [0.02, -1.62, -0.22];
+      const wt = [-wr[2], 0, wr[0]];
 
-      for (const f of [...F, wAlt, bud]) {
-        const back = [
-          f.c[0] - f.a[0] * 0.42,
-          f.c[1] - f.a[1] * 0.42,
-          f.c[2] - f.a[2] * 0.42
+      const pos = [
+        wr[0] * rReach + wt[0] * (across * 0.65),
+        yReach + topCurve,
+        wr[2] * rReach + wt[2] * (across * 0.65)
+      ];
+
+      // Tangent frame aligned cleanly to curved petal surface
+      const up = v3.norm([
+        wr[0] * Math.sin(effTilt),
+        Math.cos(effTilt),
+        wr[2] * Math.sin(effTilt)
+      ]);
+      const right = v3.norm(v3.cross(up, wr));
+
+      return { pos, right, up };
+    }
+
+    function buildRoseWords() {
+      // A. Slender Curved Emerald Stem (1,400 words)
+      const stemCount = 1400;
+      function stemCenter(t) {
+        // t = 0 at rose head (y=0), t = 1 at bottom (y=-2.25)
+        return [
+          0.14 * Math.sin(t * 2.6) - 0.06 * t,
+          -t * 2.25,
+          0.06 * Math.cos(t * 2.2) - 0.05
         ];
-        addStem(f.c, back, root, f === bud ? 0.022 : 0.026);
+      }
+      for (let i = 0; i < stemCount; i++) {
+        const t = rand(0, 1);
+        const c = stemCenter(t);
+        const ang = rand(0, Math.PI * 2);
+        const rad = 0.022 * (1.12 - 0.25 * t) * rand(0.7, 1.15);
+        const pos = [c[0] + Math.cos(ang) * rad, c[1], c[2] + Math.sin(ang) * rad];
+        const openPos = [pos[0], pos[1] - 0.04, pos[2]];
+        // Orient stem words vertically along stalk so they don't stick out horizontally
+        const right = [0, 1, 0];
+        const up = [-Math.sin(ang), 0, Math.cos(ang)];
+
+        const colBud = mixColor([0.14, 0.94, 0.58], [0.46, 1.0, 0.80], rand());
+        const colOpen = mixColor([0.12, 0.72, 0.40], [0.36, 0.92, 0.56], rand());
+        const spawn = 0.08 + t * 0.55 + rand(-0.04, 0.04);
+        pushWord(pos, openPos, right, up, right, up, colBud, colOpen, rand(0.018, 0.032), Math.max(0, Math.min(0.95, spawn)), 0.0, 1);
       }
 
-      // Lily leaves emerging along lower stems
-      addLeaf([0.10, -0.82, -0.08], [0.85, 0.28, 0.32], 0.88, 0.15);
-      addLeaf([-0.14, -0.78, -0.05], [-0.84, 0.22, 0.36], 0.84, 0.15);
-      addLeaf([0.08, -1.06, -0.12], [0.78, -0.18, 0.44], 0.82, 0.14);
-      addLeaf([-0.10, -1.10, -0.10], [-0.74, -0.22, 0.46], 0.80, 0.14);
-      addLeaf([0.04, -0.58, -0.16], [0.58, 0.56, 0.34], 0.72, 0.13);
-      addLeaf([-0.06, -0.62, -0.15], [-0.62, 0.48, 0.28], 0.70, 0.13);
+      // B. Two Graceful 3D-Curved Rose Leaves (1,200 words)
+      const leaves = [
+        { baseT: 0.36, dir: [-0.88, 0.28, 0.32], len: 0.82, wid: 0.24, spawnBase: 0.35, roll: 0.82 },
+        { baseT: 0.50, dir: [0.86, 0.24, -0.34], len: 0.78, wid: 0.23, spawnBase: 0.46, roll: -0.82 }
+      ];
+      for (const lf of leaves) {
+        const origin = stemCenter(lf.baseT);
+        const { fwd, right, up } = basisFromDir(lf.dir);
+        for (let i = 0; i < 600; i++) {
+          const u = Math.pow(rand(), 0.85);
+          const v = rand(-1, 1);
+          const wEnv = Math.sin(Math.pow(u, 0.68) * Math.PI) * (1 - 0.24 * u);
+          const arch = -0.36 * u * u * lf.len;
+          const crease = 0.05 * Math.abs(v) * Math.sin(u * Math.PI);
+          const twist = lf.roll + 0.22 * u;
+          const leafR = v3.norm(v3.add(v3.mul(right, Math.cos(twist)), v3.mul(up, Math.sin(twist))));
+          const leafU = v3.norm(v3.cross(fwd, leafR));
 
-      for (const f of F) {
-        addLily(f.c, f.a, f.l, { roll: f.roll, n: Math.round(46000 * density) });
-      }
-      addLily(wAlt.c, wAlt.a, wAlt.l, { wilt: true, n: Math.round(18000 * density), roll: 0.4 });
-      addBud(bud.c, bud.a, bud.l);
+          let p = v3.add(origin, v3.mul(fwd, u * lf.len));
+          p = v3.add(p, v3.mul(leafR, v * lf.wid * wEnv));
+          p = v3.add(p, v3.mul(leafU, arch + crease));
 
-      // Spatial hashing over surface samples to weave delicate translucent white silk strands
-      const bins = new Map();
-      const bb = 0.065;
-      for (let i = 0; i < surfSamples.length; i++) {
-        const p = surfSamples[i];
-        const k = `${Math.floor(p[0] / bb)},${Math.floor(p[1] / bb)},${Math.floor(p[2] / bb)}`;
-        let arr = bins.get(k);
-        if (!arr) {
-          arr = [];
-          bins.set(k, arr);
+          const openP = [p[0], p[1] - 0.04, p[2]];
+          const wRight = v3.norm(fwd);
+          const wUp = v3.norm(v3.add(leafR, v3.mul([0, 1, 0], i % 2 === 0 ? 0.55 : -0.15)));
+
+          const isEdge = Math.abs(v) > 0.78;
+          const colBud = isEdge ? [0.46, 1.0, 0.78] : mixColor([0.14, 0.86, 0.50], [0.34, 0.98, 0.68], u);
+          const colOpen = isEdge ? [0.44, 0.94, 0.62] : mixColor([0.14, 0.66, 0.36], [0.32, 0.88, 0.52], u);
+          const spawn = lf.spawnBase + u * 0.28 + rand(-0.03, 0.03);
+          pushWord(p, openP, wRight, wUp, wRight, wUp, colBud, colOpen, rand(0.022, 0.038), Math.min(0.95, spawn), 0.5, 2);
         }
-        arr.push(i);
       }
 
-      // 1. Short/medium inter-petal silk strands
-      const maxShortConn = Math.round(4200 * (isMobile ? 0.45 : 1.0));
-      let made = 0;
-      let guard = 0;
-      while (made < maxShortConn && guard++ < 180000) {
-        const i = Math.floor(rand(0, surfSamples.length));
-        const a = surfSamples[i];
-        const bx = Math.floor(a[0] / bb) + Math.floor(rand(-3, 4));
-        const by = Math.floor(a[1] / bb) + Math.floor(rand(-3, 4));
-        const bz = Math.floor(a[2] / bb) + Math.floor(rand(-3, 4));
-        const row = bins.get(`${bx},${by},${bz}`);
-        if (!row) continue;
+      // C. 5 Green Calyx Sepals underneath rose head (786 words)
+      const sepalCount = 786;
+      for (let i = 0; i < sepalCount; i++) {
+        const s = i % 5;
+        const phi = (s / 5) * Math.PI * 2 + 0.3;
+        const rDir = [Math.cos(phi), 0, Math.sin(phi)];
+        const tDir = [-Math.sin(phi), 0, Math.cos(phi)];
+        const u = rand();
+        const v = rand(-1, 1);
+        const wEnv = Math.sin((1 - u) * Math.PI * 0.75) * 0.14 * (1 - 0.5 * u);
 
-        const b = surfSamples[row[Math.floor(rand(0, row.length))]];
-        const d = v3.len(v3.sub(a, b));
-        if (d < 0.09 || d > 0.55) continue;
-
-        const g = rand(0.75, 1.0);
-        const col = [g, g * 0.96, g * 0.95];
-        putLine(CONN_LINES, a, b, col, col, rand(0.045, 0.11), rand(0, 6.28));
-        made++;
+        // In bud: hugging upward around bud base; in open: splayed down
+        const budP = [
+          rDir[0] * (0.14 + u * 0.22) + tDir[0] * v * wEnv,
+          -0.02 + u * 0.42 - 0.12 * u * u,
+          rDir[2] * (0.14 + u * 0.22) + tDir[2] * v * wEnv
+        ];
+        const openP = [
+          rDir[0] * (0.18 + u * 0.48) + tDir[0] * v * wEnv,
+          -0.10 - u * 0.26,
+          rDir[2] * (0.18 + u * 0.48) + tDir[2] * v * wEnv
+        ];
+        const colBud = mixColor([0.18, 0.90, 0.54], [0.46, 1.0, 0.74], u);
+        const colOpen = mixColor([0.16, 0.66, 0.36], [0.34, 0.82, 0.46], u);
+        pushWord(budP, openP, tDir, rDir, tDir, rDir, colBud, colOpen, rand(0.048, 0.082), rand(0.25, 0.75), 0.9, 3);
       }
 
-      // 2. Long ethereal bouquet-spanning strands (like between the top blooms & bud)
-      const maxLongConn = Math.round(950 * (isMobile ? 0.5 : 1.0));
-      let longMade = 0;
-      guard = 0;
-      while (longMade < maxLongConn && guard++ < 80000) {
-        const a = surfSamples[Math.floor(rand(0, surfSamples.length))];
-        const b = surfSamples[Math.floor(rand(0, surfSamples.length))];
-        const d = v3.len(v3.sub(a, b));
-        if (d < 0.45 || d > 1.35) continue;
-        // Prefer horizontal/shallowly angled strands across upper blooms
-        if (Math.abs(a[1] - b[1]) > 0.36) continue;
+      // D. 30 Concentric Fibonacci-Spiral Rose Petals (remaining words -> exact total 22,186!)
+      const petalTotalWords = TOTAL_SENTENCES - instIdx;
+      const NUM_PETALS = 30;
+      const GOLDEN_ANGLE = 2.39996323;
 
-        const col = [0.95, 0.95, 0.98];
-        putLine(CONN_LINES, a, b, col, col, rand(0.055, 0.12), rand(0, 6.28));
-        longMade++;
+      // Distribute more words onto larger outer petals for uniform visual density
+      let weights = [];
+      let wSum = 0;
+      for (let p = 0; p < NUM_PETALS; p++) {
+        const lt = p / (NUM_PETALS - 1);
+        const w = 0.42 + 1.15 * lt;
+        weights.push(w);
+        wSum += w;
       }
 
-      // 3. Romantic floating stardust / firefly sparkles around the bouquet
-      const dustCount = isMobile ? 120 : 240;
-      for (let i = 0; i < dustCount; i++) {
-        const pos = [rand(-2.1, 2.1), rand(-1.7, 1.7), rand(-1.2, 1.1)];
-        const isGold = rand() < 0.38;
-        const col = isGold
-          ? [1.0, rand(0.76, 0.90), rand(0.42, 0.68)]
-          : [1.0, rand(0.55, 0.85), rand(0.78, 0.96)];
-        put(GLOW_PTS, pos, col, rand(0.28, 0.62), rand(2.2, 5.8), rand(0, 6.28));
+      let remaining = petalTotalWords;
+      for (let p = 0; p < NUM_PETALS; p++) {
+        const layerT = p / (NUM_PETALS - 1);
+        const phi = p * GOLDEN_ANGLE;
+        const count = (p === NUM_PETALS - 1)
+          ? remaining
+          : Math.round((weights[p] / wSum) * petalTotalWords);
+        remaining -= count;
+
+        for (let k = 0; k < count; k++) {
+          const u = Math.pow(rand(), 0.72);
+          // Stay slightly inside margin so words don't bristle past petal edges
+          const v = (rand() < 0.26 ? (rand() < 0.5 ? -1 : 1) * rand(0.74, 0.94) : rand(-0.92, 0.92));
+
+          const b = samplePetalPoint(phi, layerT, u, v, true);
+          const o = samplePetalPoint(phi, layerT, u, v, false);
+
+          // Colors:
+          // Bud: vivid neon magenta/pink glow
+          const edgeGlow = Math.max(Math.pow(u, 1.8), Math.pow(Math.abs(v), 2.2));
+          const colBud = mixColor(
+            mixColor([0.92, 0.22, 0.56], [1.0, 0.44, 0.78], u),
+            [1.0, 0.78, 0.92],
+            edgeGlow * 0.55
+          );
+
+          // Open Rose: rich deep burgundy folds inside, rose-pink blade, luminous blush upper rim
+          const deepFold = [0.36, 0.05, 0.14];
+          const midRose = [0.82, 0.28, 0.46];
+          const blushRim = [1.0, 0.74, 0.84];
+          let colOpen = mixColor(deepFold, midRose, smoothstep(0.08, 0.72, u) * (0.65 + 0.35 * layerT));
+          colOpen = mixColor(colOpen, blushRim, Math.pow(u, 2.2) * 0.72 + Math.pow(Math.abs(v), 2.4) * 0.32);
+          if (layerT < 0.16 && u < 0.42) {
+            colOpen = mixColor(colOpen, [0.95, 0.76, 0.54], (1 - u / 0.42) * 0.28);
+          }
+
+          // Smaller crisp phrases stay cleanly inside sculpted petal outlines
+          const scaleH = rand(0.025, 0.048) * (0.82 + 0.32 * layerT);
+          const spawnTime = rand(0.0, 0.92);
+
+          pushWord(
+            b.pos, o.pos,
+            b.right, b.up,
+            o.right, o.up,
+            colBud, colOpen,
+            scaleH, spawnTime, layerT, 0
+          );
+        }
       }
     }
 
-    buildScene();
+    buildRoseWords();
 
-    // WebGL shaders (match float precision across vertex and fragment shaders)
-    const fragHigh = gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER, gl.HIGH_FLOAT);
-    const floatPrec = (fragHigh && fragHigh.precision > 0) ? 'highp' : 'mediump';
+    // 3. Upload Instanced Geometry to WebGL2
+    const quadVerts = new Float32Array([
+      -0.5, -0.5, 0.0, 1.0,
+       0.5, -0.5, 1.0, 1.0,
+      -0.5,  0.5, 0.0, 0.0,
+       0.5,  0.5, 1.0, 0.0
+    ]);
 
-    const vsSource = `
-      precision ${floatPrec} float;
-      attribute vec3 aPos;
-      attribute vec3 aCol;
-      attribute float aAlpha;
-      attribute float aSize;
-      attribute float aPhase;
+    const vao = gl.createVertexArray();
+    gl.bindVertexArray(vao);
+
+    const quadVBO = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadVBO);
+    gl.bufferData(gl.ARRAY_BUFFER, quadVerts, gl.STATIC_DRAW);
+
+    const instVBO = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, instVBO);
+    gl.bufferData(gl.ARRAY_BUFFER, instData, gl.STATIC_DRAW);
+
+    const vsSource = `#version 300 es
+      precision highp float;
+
+      layout(location = 0) in vec2 aCorner;
+      layout(location = 1) in vec2 aCornerUv;
+
+      layout(location = 2) in vec3 aBudPos;
+      layout(location = 3) in vec3 aOpenPos;
+      layout(location = 4) in vec3 aBudRight;
+      layout(location = 5) in vec3 aBudUp;
+      layout(location = 6) in vec3 aOpenRight;
+      layout(location = 7) in vec3 aOpenUp;
+      layout(location = 8) in vec3 aColBud;
+      layout(location = 9) in vec3 aColOpen;
+      layout(location = 10) in vec4 aUvRect;
+      layout(location = 11) in vec4 aMeta; // x=spawnTime, y=layerT, z=partType, w=seed
 
       uniform mat4 uProj;
       uniform mat4 uView;
       uniform float uTime;
-      uniform float uPixelRatio;
+      uniform float uBuild;
+      uniform float uBloom;
+      uniform float uGlowBoost;
 
-      varying vec3 vCol;
-      varying float vAlpha;
-      varying float vShimmer;
-
-      void main() {
-        float h = clamp((aPos.y + 1.6) * 0.42, 0.0, 1.0);
-        float swayX = sin(uTime * 0.85 + aPos.y * 1.4 + aPhase * 0.25) * 0.022 * h;
-        float swayZ = cos(uTime * 0.72 + aPos.x * 1.6 + aPhase * 0.25) * 0.018 * h;
-        float breathe = sin(uTime * 1.35 + aPhase) * 0.0025;
-
-        vec3 pos = aPos + vec3(swayX + breathe, breathe * 0.5, swayZ);
-        vec4 mvPos = uView * vec4(pos, 1.0);
-        gl_Position = uProj * mvPos;
-
-        float distScale = 2.6 / max(0.4, -mvPos.z);
-        gl_PointSize = clamp(aSize * distScale * uPixelRatio, 1.0, 18.0);
-
-        vCol = aCol;
-        vAlpha = aAlpha;
-        vShimmer = 0.90 + 0.10 * sin(uTime * 2.1 + aPhase * 3.0);
-      }
-    `;
-
-    const fsPointSource = `
-      precision ${floatPrec} float;
-      varying vec3 vCol;
-      varying float vAlpha;
-      varying float vShimmer;
-      uniform float uSoftMode;
+      out vec2 vUv;
+      out vec3 vCol;
+      out float vAlpha;
 
       void main() {
-        vec2 c = gl_PointCoord * 2.0 - 1.0;
-        float r2 = dot(c, c);
-        if (r2 > 1.0) discard;
+        float spawnTime = aMeta.x;
+        float layerT = aMeta.y;
+        float partType = aMeta.z;
+        float rnd = aMeta.w;
 
-        if (uSoftMode < 0.5) {
-          if (r2 > 0.86) discard;
-          float falloff = 1.0 - smoothstep(0.28, 0.86, r2);
-          gl_FragColor = vec4(vCol * vShimmer, mix(0.88, 1.0, falloff) * vAlpha);
-        } else {
-          float falloff = exp(-r2 * 2.6);
-          gl_FragColor = vec4(vCol * vShimmer, vAlpha * falloff);
+        // Fly-in assembly progress per sentence
+        float arrive = clamp((uBuild - spawnTime * 0.86) / 0.14, 0.0, 1.0);
+        if (arrive <= 0.001) {
+          gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+          vAlpha = 0.0;
+          vUv = vec2(0.0);
+          vCol = vec3(0.0);
+          return;
         }
+        float easeArr = 1.0 - pow(1.0 - arrive, 3.0);
+
+        // Staggered unfurling: outer petals open slightly earlier than inner core
+        float delay = partType < 0.5 ? (1.0 - layerT) * 0.34 : 0.0;
+        float localBloom = clamp((uBloom - delay) / max(0.01, 1.0 - delay), 0.0, 1.0);
+        float easeBloom = localBloom * localBloom * (3.0 - 2.0 * localBloom);
+
+        vec3 center = mix(aBudPos, aOpenPos, easeBloom);
+        vec3 right = mix(aBudRight, aOpenRight, easeBloom);
+        vec3 up = mix(aBudUp, aOpenUp, easeBloom);
+
+        // Horizontal streaming fly-in offset (like words flying in across the screen)
+        float sideSign = cos(rnd * 7.0) >= 0.0 ? 1.0 : -1.0;
+        vec3 flyOffset = vec3(
+          sideSign * (2.6 + 2.2 * fract(rnd * 1.7)),
+          (fract(rnd * 3.1) - 0.5) * 1.1,
+          (fract(rnd * 5.3) - 0.5) * 2.4
+        ) * (1.0 - easeArr);
+
+        // Stretch words horizontally while streaking in
+        float streakX = 1.0 + (1.0 - easeArr) * 2.8;
+
+        // Gentle living sway
+        float h = clamp((center.y + 2.7) * 0.28, 0.0, 1.0);
+        float sway = sin(uTime * 0.9 + center.y * 1.2 + rnd * 0.4) * 0.022 * h;
+        vec3 worldCenter = center + flyOffset + vec3(sway, 0.0, sway * 0.6);
+
+        vec3 worldPos = worldCenter
+          + right * (aCorner.x * streakX)
+          + up * aCorner.y;
+
+        gl_Position = uProj * uView * vec4(worldPos, 1.0);
+
+        vUv = vec2(
+          aUvRect.x + aCornerUv.x * aUvRect.z,
+          aUvRect.y + aCornerUv.y * aUvRect.w
+        );
+
+        vec3 col = mix(aColBud, aColOpen, easeBloom);
+        float shimmer = 0.90 + 0.10 * sin(uTime * 1.8 + rnd * 4.0);
+        // Stronger luminous glow during bud/stem phase, velvety richness when open
+        float glowMul = mix(1.22, 1.02, easeBloom) + uGlowBoost;
+        vCol = col * shimmer * glowMul;
+        vAlpha = smoothstep(0.0, 0.25, arrive);
       }
     `;
 
-    const fsLineSource = `
-      precision ${floatPrec} float;
-      varying vec3 vCol;
-      varying float vAlpha;
-      varying float vShimmer;
+    const fsSource = `#version 300 es
+      precision highp float;
+
+      uniform sampler2D uAtlas;
+      uniform float uAlphaScale;
+      uniform float uDiscardCut;
+
+      in vec2 vUv;
+      in vec3 vCol;
+      in float vAlpha;
+
+      out vec4 outColor;
 
       void main() {
-        gl_FragColor = vec4(vCol, vAlpha * vShimmer);
+        vec4 tex = texture(uAtlas, vUv);
+        float a = tex.a * vAlpha * uAlphaScale;
+        if (a < uDiscardCut) discard;
+        outColor = vec4(vCol, a);
       }
     `;
 
-    function compileShader(type, src) {
+    function compile(type, src) {
       const sh = gl.createShader(type);
       gl.shaderSource(sh, src);
       gl.compileShader(sh);
@@ -882,60 +900,49 @@
       return sh;
     }
 
-    function createProgram(vsSrc, fsSrc) {
-      const prog = gl.createProgram();
-      gl.attachShader(prog, compileShader(gl.VERTEX_SHADER, vsSrc));
-      gl.attachShader(prog, compileShader(gl.FRAGMENT_SHADER, fsSrc));
-      gl.linkProgram(prog);
-      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
-        throw new Error(gl.getProgramInfoLog(prog));
-      }
-      return {
-        prog,
-        aPos: gl.getAttribLocation(prog, 'aPos'),
-        aCol: gl.getAttribLocation(prog, 'aCol'),
-        aAlpha: gl.getAttribLocation(prog, 'aAlpha'),
-        aSize: gl.getAttribLocation(prog, 'aSize'),
-        aPhase: gl.getAttribLocation(prog, 'aPhase'),
-        uProj: gl.getUniformLocation(prog, 'uProj'),
-        uView: gl.getUniformLocation(prog, 'uView'),
-        uTime: gl.getUniformLocation(prog, 'uTime'),
-        uPixelRatio: gl.getUniformLocation(prog, 'uPixelRatio'),
-        uSoftMode: gl.getUniformLocation(prog, 'uSoftMode')
-      };
+    const prog = gl.createProgram();
+    gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSource));
+    gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSource));
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) {
+      throw new Error(gl.getProgramInfoLog(prog));
     }
 
-    const ptProg = createProgram(vsSource, fsPointSource);
-    const lnProg = createProgram(vsSource, fsLineSource);
+    const uProj = gl.getUniformLocation(prog, 'uProj');
+    const uView = gl.getUniformLocation(prog, 'uView');
+    const uTime = gl.getUniformLocation(prog, 'uTime');
+    const uBuild = gl.getUniformLocation(prog, 'uBuild');
+    const uBloom = gl.getUniformLocation(prog, 'uBloom');
+    const uGlowBoost = gl.getUniformLocation(prog, 'uGlowBoost');
+    const uAlphaScale = gl.getUniformLocation(prog, 'uAlphaScale');
+    const uDiscardCut = gl.getUniformLocation(prog, 'uDiscardCut');
+    const uAtlas = gl.getUniformLocation(prog, 'uAtlas');
 
-    function makeVBO(arr) {
-      const buf = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(arr), gl.STATIC_DRAW);
-      return { buf, count: arr.length / 9 };
-    }
+    // Bind vertex attributes on VAO
+    gl.bindBuffer(gl.ARRAY_BUFFER, quadVBO);
+    gl.enableVertexAttribArray(0);
+    gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 16, 0);
+    gl.enableVertexAttribArray(1);
+    gl.vertexAttribPointer(1, 2, gl.FLOAT, false, 16, 8);
 
-    const solidVBO = makeVBO(SOLID_PTS);
-    const glowVBO = makeVBO(GLOW_PTS);
-    const hairVBO = makeVBO(HAIR_LINES);
-    const connVBO = makeVBO(CONN_LINES);
-
-    function bindAttributes(p, vbo) {
-      const STRIDE = 9 * 4;
-      gl.bindBuffer(gl.ARRAY_BUFFER, vbo.buf);
-      const attrs = [
-        [p.aPos, 3, 0],
-        [p.aCol, 3, 12],
-        [p.aAlpha, 1, 24],
-        [p.aSize, 1, 28],
-        [p.aPhase, 1, 32]
-      ];
-      for (const [loc, size, offset] of attrs) {
-        if (loc >= 0) {
-          gl.enableVertexAttribArray(loc);
-          gl.vertexAttribPointer(loc, size, gl.FLOAT, false, STRIDE, offset);
-        }
-      }
+    const STRIDE = FLOATS_PER_INST * 4;
+    gl.bindBuffer(gl.ARRAY_BUFFER, instVBO);
+    const instAttrs = [
+      [2, 3, 0],
+      [3, 3, 12],
+      [4, 3, 24],
+      [5, 3, 36],
+      [6, 3, 48],
+      [7, 3, 60],
+      [8, 3, 72],
+      [9, 3, 84],
+      [10, 4, 96],
+      [11, 4, 112]
+    ];
+    for (const [loc, size, off] of instAttrs) {
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, size, gl.FLOAT, false, STRIDE, off);
+      gl.vertexAttribDivisor(loc, 1);
     }
 
     // Matrix math
@@ -962,22 +969,8 @@
       ]);
     }
 
-    // Orbit camera state
-    let yaw = 0.05;
-    let pitch = 0.04;
-    let dist = 3.78;
-    let autoSway = true;
-    let showWeb = true;
-    let dragging = false;
-    let lastX = 0;
-    let lastY = 0;
-
-    function getDpr() {
-      return Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2.0);
-    }
-
     function resize() {
-      const dpr = getDpr();
+      const dpr = Math.min(window.devicePixelRatio || 1, isMobile ? 1.5 : 2.0);
       canvas.width = Math.floor(window.innerWidth * dpr);
       canvas.height = Math.floor(window.innerHeight * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -985,18 +978,86 @@
     window.addEventListener('resize', resize);
     resize();
 
-    // Pointer tracking supporting single-finger orbit + two-finger pinch zoom
+    // Animation timeline & interactive camera state
+    const DURATION = 24.0;
+    const params = new URLSearchParams(location.search);
+    let initialOffsetSec = params.has('t') ? (parseFloat(params.get('t')) || 0) : 0;
+    let timelineStart = null;
+    let userOverride = false;
+    let yaw = 0.0;
+    let pitch = 0.12;
+    let dist = 5.2;
+    let target = [0, -0.82, 0];
+
+    const sentEl = document.getElementById('sentCount');
+    const langEl = document.getElementById('langCount');
+    const quoteBox = document.getElementById('quoteBox');
+    const phaseBtns = Array.from(document.querySelectorAll('.phase-btn'));
+    const replayBtn = document.getElementById('replayBtn');
+
+    function smoothstep(e0, e1, x) {
+      const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+      return t * t * (3 - 2 * t);
+    }
+
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    // Keyframed camera choreography matching the 24-second video
+    function sampleChoreography(sec) {
+      const keys = [
+        { t: 0.0,  yaw: 0.00, pitch: 0.10, dist: 5.9,  ty: -0.65 }, // bud start
+        { t: 3.5,  yaw: 0.38, pitch: 0.04, dist: 5.6,  ty: -0.68 }, // bud -> stem
+        { t: 6.0,  yaw: 0.75, pitch: 0.52, dist: 4.5,  ty: -0.08 }, // start bloom tilt up
+        { t: 9.0,  yaw: 1.15, pitch: 0.88, dist: 2.55, ty:  0.32 }, // diving into open center
+        { t: 11.5, yaw: 1.55, pitch: 0.96, dist: 1.58, ty:  0.38 }, // macro close-up readable languages
+        { t: 14.5, yaw: 2.25, pitch: 0.64, dist: 2.35, ty:  0.22 }, // sweeping across petals
+        { t: 17.5, yaw: 3.10, pitch: 0.18, dist: 5.3,  ty: -0.45 }, // side profile open rose + stem
+        { t: 20.5, yaw: 3.65, pitch: 0.14, dist: 6.3,  ty: -0.78 }, // pull back for quote
+        { t: 24.0, yaw: 4.10, pitch: 0.15, dist: 6.4,  ty: -0.80 }  // serene final orbit
+      ];
+      if (sec <= keys[0].t) return keys[0];
+      const last = keys[keys.length - 1];
+      if (sec >= last.t) {
+        return {
+          yaw: last.yaw + (sec - last.t) * 0.12,
+          pitch: last.pitch,
+          dist: last.dist,
+          ty: last.ty
+        };
+      }
+      for (let i = 0; i < keys.length - 1; i++) {
+        const a = keys[i];
+        const b = keys[i + 1];
+        if (sec >= a.t && sec <= b.t) {
+          const u = smoothstep(a.t, b.t, sec);
+          return {
+            yaw: lerp(a.yaw, b.yaw, u),
+            pitch: lerp(a.pitch, b.pitch, u),
+            dist: lerp(a.dist, b.dist, u),
+            ty: lerp(a.ty, b.ty, u)
+          };
+        }
+      }
+      return last;
+    }
+
+    // Pointer / touch controls (single-finger orbit + two-finger pinch zoom)
     const activePointers = new Map();
     let prevPinchDist = null;
+    let dragging = false;
+    let lastX = 0;
+    let lastY = 0;
 
     function getPinchDist() {
       const pts = Array.from(activePointers.values());
-      if (pts.length < 2) return null;
-      return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+      return pts.length >= 2 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : null;
     }
 
     canvas.addEventListener('pointerdown', (e) => {
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      userOverride = true;
       dragging = true;
       lastX = e.clientX;
       lastY = e.clientY;
@@ -1009,12 +1070,11 @@
       activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
       if (activePointers.size === 2) {
-        const curPinch = getPinchDist();
-        if (prevPinchDist !== null && curPinch !== null) {
-          const delta = prevPinchDist - curPinch;
-          dist = Math.max(1.5, Math.min(6.2, dist + delta * 0.01));
+        const cur = getPinchDist();
+        if (prevPinchDist !== null && cur !== null) {
+          dist = Math.max(0.85, Math.min(8.5, dist + (prevPinchDist - cur) * 0.012));
         }
-        prevPinchDist = curPinch;
+        prevPinchDist = cur;
         return;
       }
 
@@ -1024,16 +1084,16 @@
       lastX = e.clientX;
       lastY = e.clientY;
       yaw -= dx * 0.0065;
-      pitch = Math.max(-1.1, Math.min(1.1, pitch + dy * 0.0065));
+      pitch = Math.max(-0.9, Math.min(1.42, pitch + dy * 0.0065));
     });
 
     function endPointer(e) {
       activePointers.delete(e.pointerId);
       prevPinchDist = getPinchDist();
       if (activePointers.size === 1) {
-        const remaining = Array.from(activePointers.values())[0];
-        lastX = remaining.x;
-        lastY = remaining.y;
+        const rem = Array.from(activePointers.values())[0];
+        lastX = rem.x;
+        lastY = rem.y;
         dragging = true;
       } else if (activePointers.size === 0) {
         dragging = false;
@@ -1043,109 +1103,121 @@
     canvas.addEventListener('pointercancel', endPointer);
     canvas.addEventListener('wheel', (e) => {
       e.preventDefault();
-      dist = Math.max(1.5, Math.min(6.2, dist + e.deltaY * 0.0022));
+      userOverride = true;
+      dist = Math.max(0.85, Math.min(8.5, dist + e.deltaY * 0.0025));
     }, { passive: false });
-    canvas.addEventListener('dblclick', () => {
-      yaw = 0.05;
-      pitch = 0.04;
-      dist = 3.78;
+
+    // Phase pill buttons jump directly to each milestone
+    const PHASE_TIMES = { bud: 0.6, stem: 4.0, bloom: 8.5, quote: 19.5 };
+    for (const btn of phaseBtns) {
+      btn.addEventListener('click', () => {
+        const sec = PHASE_TIMES[btn.dataset.phase] || 0;
+        timelineStart = performance.now() - sec * 1000;
+        userOverride = false;
+      });
+    }
+    replayBtn.addEventListener('click', () => {
+      timelineStart = performance.now();
+      userOverride = false;
     });
 
-    const toggleNoteBtn = document.getElementById('toggleNote');
-    const loveCard = document.getElementById('loveCard');
-    const toggleAutoBtn = document.getElementById('toggleAuto');
-    const toggleWebBtn = document.getElementById('toggleWeb');
-    const resetBtn = document.getElementById('resetView');
-    let showNote = true;
-
-    toggleNoteBtn.addEventListener('click', () => {
-      showNote = !showNote;
-      loveCard.classList.toggle('hidden', !showNote);
-      toggleNoteBtn.textContent = `Note: ${showNote ? 'On' : 'Off'}`;
-    });
-    toggleAutoBtn.addEventListener('click', () => {
-      autoSway = !autoSway;
-      toggleAutoBtn.textContent = `Auto Sway: ${autoSway ? 'On' : 'Off'}`;
-    });
-    toggleWebBtn.addEventListener('click', () => {
-      showWeb = !showWeb;
-      toggleWebBtn.textContent = `Silk Threads: ${showWeb ? 'On' : 'Off'}`;
-    });
-    resetBtn.addEventListener('click', () => {
-      yaw = 0.05;
-      pitch = 0.04;
-      dist = 3.78;
-    });
-
-    const startTime = performance.now();
+    let lastPhase = '';
+    let lastSentDisp = -1;
+    let lastLangDisp = -1;
 
     function frame(now) {
-      const t = (now - startTime) * 0.001;
-      const swayYaw = autoSway && !dragging ? Math.sin(t * 0.42) * 0.14 : 0;
-      const swayPitch = autoSway && !dragging ? Math.cos(t * 0.31) * 0.04 : 0;
+      if (timelineStart === null) {
+        timelineStart = now - initialOffsetSec * 1000;
+      }
+      const sec = (now - timelineStart) * 0.001;
 
-      const curYaw = yaw + swayYaw;
-      const curPitch = pitch + swayPitch;
+      // Timeline progress:
+      // 0..4.5s -> build 0..1
+      // 4.8..10.5s -> bloom 0..1
+      // 18.8s+ -> quote fade in
+      const build = smoothstep(0.1, 4.4, sec);
+      const bloom = smoothstep(4.6, 10.6, sec);
+
+      // Update counters smoothly during assembly
+      const curSent = Math.round(TOTAL_SENTENCES * Math.min(1, build * 1.02));
+      const curLang = Math.min(TOTAL_LANGS, Math.round(TOTAL_LANGS * Math.min(1, build * 1.35)));
+      if (curSent !== lastSentDisp) {
+        sentEl.textContent = curSent.toLocaleString('en-US');
+        lastSentDisp = curSent;
+      }
+      if (curLang !== lastLangDisp) {
+        langEl.textContent = curLang;
+        lastLangDisp = curLang;
+      }
+
+      // Active timeline phase indicator
+      let phase = 'bud';
+      if (sec >= 18.5) phase = 'quote';
+      else if (sec >= 5.2) phase = 'bloom';
+      else if (sec >= 3.2) phase = 'stem';
+      if (phase !== lastPhase) {
+        lastPhase = phase;
+        for (const btn of phaseBtns) {
+          btn.classList.toggle('active', btn.dataset.phase === phase);
+        }
+      }
+      quoteBox.classList.toggle('visible', sec >= 18.5);
+
+      if (!userOverride) {
+        const ch = sampleChoreography(sec);
+        yaw = ch.yaw;
+        pitch = ch.pitch;
+        dist = ch.dist;
+        target = [0, ch.ty, 0];
+      }
 
       const aspect = canvas.width / Math.max(1, canvas.height);
-      const isWide = window.innerWidth >= 860 && showNote;
-      const isNarrow = window.innerWidth < 860 && showNote;
-      const target = isWide
-        ? [-0.58, 0.02, 0.04]
-        : isNarrow
-          ? [0.04, -0.58, 0.04]
-          : [0.05, 0.02, 0.05];
-      const portraitBoost = aspect < 0.9 ? dist / Math.max(0.54, aspect * 1.05) - dist : 0;
-      const activeDist = dist + portraitBoost + (isNarrow ? 0.52 : 0);
+      const portraitExtra = aspect < 0.85 ? (dist / Math.max(0.56, aspect * 1.15) - dist) * 0.85 : 0;
+      const effDist = dist + portraitExtra;
+
       const eye = [
-        target[0] + activeDist * Math.cos(curPitch) * Math.sin(curYaw),
-        target[1] + activeDist * Math.sin(curPitch),
-        target[2] + activeDist * Math.cos(curPitch) * Math.cos(curYaw)
+        target[0] + effDist * Math.cos(pitch) * Math.sin(yaw),
+        target[1] + effDist * Math.sin(pitch),
+        target[2] + effDist * Math.cos(pitch) * Math.cos(yaw)
       ];
 
-      const proj = perspective(0.76, aspect, 0.1, 20.0);
+      const proj = perspective(0.74, aspect, 0.08, 40.0);
       const view = lookAt(eye, target, [0, 1, 0]);
-      const dpr = getDpr();
 
       gl.clearColor(0.0, 0.0, 0.0, 1.0);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
+      gl.useProgram(prog);
+      gl.bindVertexArray(vao);
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, atlasTex);
+      gl.uniform1i(uAtlas, 0);
+      gl.uniformMatrix4fv(uProj, false, proj);
+      gl.uniformMatrix4fv(uView, false, view);
+      gl.uniform1f(uTime, sec);
+      gl.uniform1f(uBuild, build);
+      gl.uniform1f(uBloom, bloom);
+
       gl.enable(gl.DEPTH_TEST);
       gl.enable(gl.BLEND);
 
-      // 1. Solid petal/stem/spot particles (alpha blended with depth write)
+      // Pass 1: Crisp depth-tested 3D words (pure text color, no dark halo)
       gl.depthMask(true);
       gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-      gl.useProgram(ptProg.prog);
-      gl.uniformMatrix4fv(ptProg.uProj, false, proj);
-      gl.uniformMatrix4fv(ptProg.uView, false, view);
-      gl.uniform1f(ptProg.uTime, t);
-      gl.uniform1f(ptProg.uPixelRatio, dpr);
-      gl.uniform1f(ptProg.uSoftMode, 0.0);
-      bindAttributes(ptProg, solidVBO);
-      gl.drawArrays(gl.POINTS, 0, solidVBO.count);
+      gl.uniform1f(uGlowBoost, 0.0);
+      gl.uniform1f(uAlphaScale, 0.95);
+      gl.uniform1f(uDiscardCut, 0.24);
+      gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, TOTAL_SENTENCES);
 
-      // 2. Additive luminous fuzz, pollen & silk threads (depth tested, no depth write)
-      gl.depthMask(false);
-      gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
-
-      // Soft glow particles
-      gl.uniform1f(ptProg.uSoftMode, 1.0);
-      bindAttributes(ptProg, glowVBO);
-      gl.drawArrays(gl.POINTS, 0, glowVBO.count);
-
-      // Fine edge hair filaments + silk threads
-      gl.useProgram(lnProg.prog);
-      gl.uniformMatrix4fv(lnProg.uProj, false, proj);
-      gl.uniformMatrix4fv(lnProg.uView, false, view);
-      gl.uniform1f(lnProg.uTime, t);
-
-      bindAttributes(lnProg, hairVBO);
-      gl.drawArrays(gl.LINES, 0, hairVBO.count);
-
-      if (showWeb) {
-        bindAttributes(lnProg, connVBO);
-        gl.drawArrays(gl.LINES, 0, connVBO.count);
+      // Pass 2: Soft additive UnrealBloom-style glow (desktop + bud phase on mobile)
+      const budGlow = (1.0 - bloom * 0.75) * 0.22;
+      if (budGlow > 0.02 && (!isMobile || bloom < 0.45)) {
+        gl.depthMask(false);
+        gl.blendFunc(gl.SRC_ALPHA, gl.ONE);
+        gl.uniform1f(uGlowBoost, 0.30);
+        gl.uniform1f(uAlphaScale, budGlow);
+        gl.uniform1f(uDiscardCut, 0.10);
+        gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, TOTAL_SENTENCES);
       }
 
       gl.depthMask(true);
